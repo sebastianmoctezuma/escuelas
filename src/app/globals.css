@@ -7,9 +7,9 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans);
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
   --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-sans);
+  --font-heading: -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, "Segoe UI", Roboto, sans-serif;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -127,4 +127,52 @@
   html {
     @apply font-sans;
   }
+}
+/* ── Movimiento ─────────────────────────────────────────────────────────────
+   Curvas propias: las de CSS por defecto se sienten flojas. ease-out para todo lo
+   que entra o responde; nada de ease-in en UI. */
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* Entrada de la tarjeta de acceso. Se ve una vez por visita: puede tener un poco más
+   de recorrido que la UI normal. */
+.entrada {
+  transition: opacity 420ms var(--ease-out), transform 420ms var(--ease-out);
+  @starting-style {
+    opacity: 0;
+    transform: translateY(8px) scale(0.99);
+  }
+}
+
+/* Avisos que aparecen dentro de un formulario (error, éxito). */
+.aparecer {
+  transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out);
+  @starting-style {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+/* Contraseña incorrecta: la tarjeta "niega con la cabeza", como en iOS/macOS. */
+@keyframes negar {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-8px); }
+  40% { transform: translateX(7px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(2px); }
+}
+.negar {
+  animation: negar 420ms var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .entrada, .aparecer {
+    transition: opacity 200ms ease;
+    @starting-style { transform: none; }
+  }
+  .negar { animation: none; }
+  * { scroll-behavior: auto !important; }
 }

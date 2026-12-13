@@ -10,6 +10,8 @@ export type EstadoForm = {
   errores?: Partial<Record<string, string>>
   exito?: string
   valores?: Record<string, string>
+  // Cambia en cada respuesta: permite reaccionar (animar, enfocar) aunque el error se repita.
+  id?: string
 }
 
 function erroresDeCampo(issues: { path: PropertyKey[]; message: string }[]) {
@@ -42,7 +44,7 @@ export async function iniciarSesion(_prev: EstadoForm, formData: FormData): Prom
     email: parsed.data.correo,
     password: parsed.data.contrasena,
   })
-  if (error) return { error: mensajeAuth(error.code, error.status), valores: { correo: datos.correo } }
+  if (error) return { error: mensajeAuth(error.code, error.status), valores: { correo: datos.correo }, id: crypto.randomUUID() }
 
   redirect(rutaSegura(formData.get("next"), RUTA_INICIO))
 }

@@ -8,6 +8,7 @@ import { PasswordInput } from "@/components/auth/password-input"
 import { SubmitButton } from "@/components/auth/submit-button"
 import { FormAlert } from "@/components/auth/form-alert"
 import { cn } from "@/lib/utils"
+import { campoAuth } from "@/components/auth/auth-card"
 
 const REGLAS = [
   { texto: "Al menos 8 caracteres", ok: (v: string) => v.length >= 8 },
@@ -20,11 +21,11 @@ export function RestablecerForm() {
   const [valor, setValor] = useState("")
 
   return (
-    <form action={accion} noValidate className="flex flex-col gap-6">
+    <form action={accion} noValidate className="flex flex-col gap-5">
       {estado.error && <FormAlert>{estado.error}</FormAlert>}
       <FieldGroup>
-        <Field data-invalid={Boolean(estado.errores?.contrasena)}>
-          <FieldLabel htmlFor="contrasena">Contraseña nueva</FieldLabel>
+        <Field data-invalid={Boolean(estado.errores?.contrasena)} className="gap-2">
+          <FieldLabel htmlFor="contrasena" className="text-[13px] font-medium">Contraseña nueva</FieldLabel>
           <PasswordInput
             id="contrasena"
             name="contrasena"
@@ -35,7 +36,7 @@ export function RestablecerForm() {
             onChange={(e) => setValor(e.target.value)}
             aria-invalid={Boolean(estado.errores?.contrasena)}
             aria-describedby="reglas-contrasena"
-            className="h-10"
+            className={campoAuth}
           />
           <ul id="reglas-contrasena" className="flex flex-col gap-1 text-xs">
             {REGLAS.map((r) => {
@@ -44,11 +45,17 @@ export function RestablecerForm() {
                 <li
                   key={r.texto}
                   className={cn(
-                    "flex items-center gap-1.5 transition-colors",
+                    "flex items-center gap-1.5 transition-colors duration-200",
                     cumple ? "text-emerald-700 dark:text-emerald-400" : "text-muted-foreground"
                   )}
                 >
-                  <CheckIcon className={cn("size-3.5", !cumple && "opacity-30")} aria-hidden />
+                  <CheckIcon
+                    className={cn(
+                      "size-3.5 transition-[opacity,transform] duration-200 ease-[var(--ease-out)]",
+                      cumple ? "scale-100 opacity-100" : "scale-75 opacity-30"
+                    )}
+                    aria-hidden
+                  />
                   {r.texto}
                   <span className="sr-only">{cumple ? "(cumple)" : "(falta)"}</span>
                 </li>
@@ -57,8 +64,8 @@ export function RestablecerForm() {
           </ul>
           {estado.errores?.contrasena && <FieldError>{estado.errores.contrasena}</FieldError>}
         </Field>
-        <Field data-invalid={Boolean(estado.errores?.confirmacion)}>
-          <FieldLabel htmlFor="confirmacion">Repite la contraseña</FieldLabel>
+        <Field data-invalid={Boolean(estado.errores?.confirmacion)} className="gap-2">
+          <FieldLabel htmlFor="confirmacion" className="text-[13px] font-medium">Repite la contraseña</FieldLabel>
           <PasswordInput
             id="confirmacion"
             name="confirmacion"
@@ -66,14 +73,16 @@ export function RestablecerForm() {
             required
             aria-invalid={Boolean(estado.errores?.confirmacion)}
             aria-describedby={estado.errores?.confirmacion ? "confirmacion-error" : undefined}
-            className="h-10"
+            className={campoAuth}
           />
           {estado.errores?.confirmacion && (
             <FieldError id="confirmacion-error">{estado.errores.confirmacion}</FieldError>
           )}
         </Field>
       </FieldGroup>
-      <SubmitButton pendiente="Guardando…">Guardar contraseña</SubmitButton>
+      <div className="pt-1">
+        <SubmitButton pendiente="Guardando…">Guardar contraseña</SubmitButton>
+      </div>
     </form>
   )
 }

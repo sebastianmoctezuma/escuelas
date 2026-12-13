@@ -7,13 +7,13 @@ export function FormAlert({ tipo = "error", children }: { tipo?: "error" | "exit
     <div
       role={tipo === "error" ? "alert" : "status"}
       className={cn(
-        "flex items-start gap-2.5 rounded-lg border px-3 py-2.5 text-sm",
+        "aparecer flex items-start gap-2.5 rounded-xl px-3.5 py-3 text-sm leading-snug",
         tipo === "error"
-          ? "border-destructive/30 bg-destructive/5 text-destructive"
-          : "border-emerald-600/30 bg-emerald-600/5 text-emerald-800 dark:text-emerald-300"
+          ? "bg-destructive/[0.07] text-destructive"
+          : "bg-emerald-600/[0.08] text-emerald-800 dark:text-emerald-300"
       )}
     >
-      <Icono className="mt-0.5 size-4 shrink-0" aria-hidden />
+      <Icono className="mt-px size-4 shrink-0" aria-hidden />
       <div>{children}</div>
     </div>
   )

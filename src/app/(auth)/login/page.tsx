@@ -1,28 +1,25 @@
 import type { Metadata } from "next"
 import { Suspense } from "react"
 import { LoginForm } from "./login-form"
+import { AuthCard } from "@/components/auth/auth-card"
 import { rutaSegura } from "@/lib/validaciones/auth"
+import { APP_NAME } from "@/config/app"
 
 export const metadata: Metadata = { title: "Iniciar sesión" }
 
 const AVISOS: Record<string, string> = {
-  enlace: "El enlace venció o ya se usó. Pide uno nuevo desde «¿Olvidaste tu contraseña?».",
+  enlace: "El enlace venció o ya se usó. Pide uno nuevo desde «¿La olvidaste?».",
 }
 
 type Params = Promise<{ next?: string; error?: string }>
 
-// El encabezado es estático; solo el formulario depende de la URL (?next, ?error).
 export default function LoginPage({ searchParams }: { searchParams: Params }) {
   return (
-    <div className="flex flex-col gap-8">
-      <header className="flex flex-col gap-1.5">
-        <h1 className="text-2xl font-semibold tracking-tight">Inicia sesión</h1>
-        <p className="text-sm text-muted-foreground">Entra con el correo con el que te dieron de alta.</p>
-      </header>
+    <AuthCard titulo={`Inicia sesión en ${APP_NAME}`} subtitulo="Usa el correo con el que te dieron de alta en tu escuela.">
       <Suspense fallback={<LoginForm />}>
         <FormularioConParams searchParams={searchParams} />
       </Suspense>
-    </div>
+    </AuthCard>
   )
 }
 
