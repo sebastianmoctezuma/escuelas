@@ -38,14 +38,14 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         </SidebarFooter>
         <SidebarRail />
       </Sidebar>
-      <SidebarInset className="min-w-0">
+      <SidebarInset className="min-w-0 bg-[#f4f5f7] dark:bg-background">
         {/* Barra superior translúcida: el contenido se desliza por debajo. */}
-        <header className="sticky top-0 z-20 flex h-12 shrink-0 items-center gap-2 rounded-t-xl border-b border-black/[0.06] bg-background/75 px-3 backdrop-blur-xl backdrop-saturate-150 sm:px-4">
+        <header className="sticky top-0 z-20 flex h-12 shrink-0 items-center gap-2 rounded-t-xl border-b border-black/[0.05] bg-[#f4f5f7]/75 px-3 dark:bg-background/75 backdrop-blur-xl backdrop-saturate-150 sm:px-4">
           <SidebarTrigger className="-ml-1" />
           <Separator orientation="vertical" className="mr-1 data-[orientation=vertical]:h-4" />
           <Logo className="text-sm md:hidden" />
         </header>
-        <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-8 sm:py-8">{children}</div>
+        <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-8 sm:py-8">{children}</div>
       </SidebarInset>
     </SidebarProvider>
   )
