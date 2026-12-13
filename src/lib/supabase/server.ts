@@ -2,6 +2,7 @@ import "server-only"
 import { createServerClient } from "@supabase/ssr"
 import { cookies } from "next/headers"
 import { io } from "next/cache"
+import type { Database } from "./database.types"
 
 // Cliente para Server Components, Server Actions y Route Handlers. Uno por request.
 export async function createClient() {
@@ -11,7 +12,7 @@ export async function createClient() {
   // sigue corre en cada request y evita el error "unstable value Date.now()".
   await io()
 
-  return createServerClient(
+  return createServerClient<Database>(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
     {

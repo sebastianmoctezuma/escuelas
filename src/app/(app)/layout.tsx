@@ -1,35 +1,62 @@
 import { Suspense } from "react"
-import { LogOutIcon } from "lucide-react"
-import { requerirUsuario } from "@/lib/auth"
-import { cerrarSesion } from "@/app/(auth)/actions"
+import { getContexto } from "@/lib/contexto"
 import { Logo } from "@/components/logo"
-import { Button } from "@/components/ui/button"
+import { MenuPrincipal } from "@/components/panel/menu-principal"
+import { MenuUsuario } from "@/components/panel/menu-usuario"
+import { SelectorEscuela } from "@/components/panel/selector-escuela"
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarHeader,
+  SidebarInset,
+  SidebarMenuSkeleton,
+  SidebarProvider,
+  SidebarRail,
+  SidebarTrigger,
+} from "@/components/ui/sidebar"
+import { Separator } from "@/components/ui/separator"
 
-// Cascarón provisional del panel. La barra lateral con módulos y el selector de escuela
-// llegan con el siguiente paso (escuelas y membresías).
+// Cascarón del panel. Lo estático (menú, barra) se prerenderiza; lo que depende del
+// usuario (escuelas, nombre) llega en streaming dentro de Suspense.
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-dvh flex-col">
-      <header className="flex h-14 items-center justify-between border-b px-4 sm:px-6">
-        <Logo />
-        <div className="flex items-center gap-3">
-          <Suspense fallback={<span className="hidden h-4 w-40 animate-pulse rounded bg-muted sm:inline-block" />}>
-            <CorreoUsuario />
+    <SidebarProvider>
+      <Sidebar variant="inset" collapsible="icon">
+        <SidebarHeader>
+          <Suspense fallback={<SidebarMenuSkeleton showIcon className="h-12" />}>
+            <Selector />
           </Suspense>
-          <form action={cerrarSesion}>
-            <Button type="submit" variant="ghost" size="sm">
-              <LogOutIcon aria-hidden />
-              Salir
-            </Button>
-          </form>
-        </div>
-      </header>
-      <main className="flex-1 px-4 py-8 sm:px-6">{children}</main>
-    </div>
+        </SidebarHeader>
+        <SidebarContent>
+          <MenuPrincipal />
+        </SidebarContent>
+        <SidebarFooter>
+          <Suspense fallback={<SidebarMenuSkeleton showIcon className="h-12" />}>
+            <Usuario />
+          </Suspense>
+        </SidebarFooter>
+        <SidebarRail />
+      </Sidebar>
+      <SidebarInset className="min-w-0">
+        {/* Barra superior translúcida: el contenido se desliza por debajo. */}
+        <header className="sticky top-0 z-20 flex h-12 shrink-0 items-center gap-2 rounded-t-xl border-b border-black/[0.06] bg-background/75 px-3 backdrop-blur-xl backdrop-saturate-150 sm:px-4">
+          <SidebarTrigger className="-ml-1" />
+          <Separator orientation="vertical" className="mr-1 data-[orientation=vertical]:h-4" />
+          <Logo className="text-sm md:hidden" />
+        </header>
+        <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-8 sm:py-8">{children}</div>
+      </SidebarInset>
+    </SidebarProvider>
   )
 }
 
-async function CorreoUsuario() {
-  const usuario = await requerirUsuario()
-  return <span className="hidden text-sm text-muted-foreground sm:inline">{usuario.email}</span>
+async function Selector() {
+  const { escuelas, actual } = await getContexto()
+  return <SelectorEscuela escuelas={escuelas} actualId={actual?.id ?? null} />
+}
+
+async function Usuario() {
+  const { nombre, usuario } = await getContexto()
+  return <MenuUsuario nombre={nombre} correo={usuario.email ?? ""} />
 }

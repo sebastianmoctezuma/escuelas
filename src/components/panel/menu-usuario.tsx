@@ -1,0 +1,53 @@
+"use client"
+
+import { ChevronsUpDownIcon, LogOutIcon } from "lucide-react"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar"
+import { cerrarSesion } from "@/app/(auth)/actions"
+
+const iniciales = (s: string) =>
+  s
+    .split(/[\s@.]+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase())
+    .join("")
+
+export function MenuUsuario({ nombre, correo }: { nombre: string; correo: string }) {
+  return (
+    <SidebarMenu>
+      <SidebarMenuItem>
+        <DropdownMenu>
+          <DropdownMenuTrigger render={<SidebarMenuButton size="lg" className="data-popup-open:bg-sidebar-accent" />}>
+            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-sidebar-accent text-xs font-semibold">
+              {iniciales(nombre)}
+            </span>
+            <span className="grid flex-1 text-left leading-tight">
+              <span className="truncate text-sm font-medium">{nombre}</span>
+              <span className="truncate text-xs text-sidebar-foreground/60">{correo}</span>
+            </span>
+            <ChevronsUpDownIcon className="ml-auto size-4 text-sidebar-foreground/50" />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent side="top" align="start" className="w-(--anchor-width) min-w-56">
+            <DropdownMenuGroup>
+              <DropdownMenuLabel className="truncate text-xs text-muted-foreground">{correo}</DropdownMenuLabel>
+            </DropdownMenuGroup>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onClick={() => cerrarSesion()} className="gap-2">
+              <LogOutIcon className="size-4" />
+              Cerrar sesión
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </SidebarMenuItem>
+    </SidebarMenu>
+  )
+}
