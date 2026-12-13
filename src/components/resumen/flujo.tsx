@@ -32,7 +32,7 @@ export function Flujo({ meses, actual }: { meses: Mes[]; actual: string }) {
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-[13px] font-medium text-muted-foreground">Flujo del ciclo</p>
+          <h2 className="text-[13px] font-medium text-muted-foreground">Flujo del ciclo</h2>
           <p className="font-heading text-[32px] leading-tight font-semibold tracking-[-0.03em] tabular-nums">{dinero(total)}</p>
         </div>
         <div role="tablist" aria-label="Qué mostrar" className="flex gap-1 rounded-full bg-black/[0.045] p-1">
@@ -55,7 +55,7 @@ export function Flujo({ meses, actual }: { meses: Mes[]; actual: string }) {
 
       <div className="relative flex h-72 gap-3 pt-8" onMouseLeave={() => setFoco(null)}>
         {/* Eje Y */}
-        <div className="flex w-10 shrink-0 flex-col justify-between pb-6 text-right text-[11px] text-muted-foreground tabular-nums">
+        <div className="flex w-10 shrink-0 flex-col justify-between pb-6 text-right text-xs text-muted-foreground tabular-nums">
           {marcas.map((m) => (
             <span key={m} className="-translate-y-1/2">
               {m === 0 ? "0" : dineroCompacto(m)}
@@ -66,7 +66,7 @@ export function Flujo({ meses, actual }: { meses: Mes[]; actual: string }) {
           {/* Líneas guía */}
           <div className="pointer-events-none absolute inset-x-0 top-0 bottom-6 flex flex-col justify-between">
             {marcas.map((m) => (
-              <span key={m} className="border-t border-dashed border-black/[0.06]" />
+              <span key={m} className="border-t border-black/[0.06]" />
             ))}
           </div>
           {meses.map((m) => {
@@ -103,15 +103,15 @@ export function Flujo({ meses, actual }: { meses: Mes[]; actual: string }) {
                             ? "bg-red-500"
                             : "bg-primary"
                           : v < 0
-                            ? "bg-red-500/20 group-hover:bg-red-500/30"
-                            : "bg-black/[0.06] group-hover:bg-black/[0.1]"
+                            ? "bg-red-300 group-hover:bg-red-400"
+                            : "bg-[oklch(0.78_0.025_255)] group-hover:bg-[oklch(0.7_0.03_255)]"
                     )}
                     style={m.futuro ? undefined : { height: `${Math.max(alto, 2)}%` }}
                   />
                 </div>
                 <span
                   className={cn(
-                    "h-4 text-[11px] capitalize transition-colors",
+                    "h-4 text-xs capitalize transition-colors",
                     esActivo ? "font-semibold text-foreground" : "text-muted-foreground"
                   )}
                 >

@@ -14,18 +14,24 @@ type Cargo = {
   descripcion: string
 }
 
+// El estado se distingue por FORMA además de color (accesible para daltónicos):
+//   pagado    → relleno + palomita
+//   vencido   → relleno + borde sólido
+//   parcial   → medio relleno (de abajo hacia arriba)
+//   pendiente → solo contorno punteado
 const ESTILO = {
-  pagado: "bg-emerald-500/12 text-emerald-700 dark:text-emerald-300",
-  parcial: "bg-sky-500/12 text-sky-700 dark:text-sky-300",
-  pendiente: "bg-black/[0.04] text-muted-foreground",
-  vencido: "bg-red-500/12 text-red-700 dark:text-red-300",
+  pagado: "bg-emerald-500/14 text-emerald-800 dark:text-emerald-300",
+  parcial:
+    "border border-sky-600/40 bg-[linear-gradient(to_top,oklch(0.68_0.13_235/0.22)_50%,transparent_50%)] text-sky-800 dark:text-sky-300",
+  pendiente: "border border-dashed border-black/20 text-muted-foreground",
+  vencido: "border border-red-600/50 bg-red-500/12 text-red-700 dark:text-red-300",
 } as const
 
 // Una celda de la cuadrícula de colegiaturas. Pagada: palomita. Con saldo: el monto,
 // y si se puede cobrar, abre el diálogo de pago. Becas al 100 %: guion.
 export function CeldaColegiatura({ cargo, puedeCobrar, hoy }: { cargo: Cargo; puedeCobrar: boolean; hoy: string }) {
   const base = cn(
-    "mx-auto flex h-8 w-[60px] items-center justify-center rounded-lg text-[11px] font-semibold tabular-nums",
+    "mx-auto flex h-8 w-[60px] items-center justify-center rounded-lg text-xs font-semibold tabular-nums",
     ESTILO[cargo.estado]
   )
   const etiqueta = `${cargo.descripcion}: ${cargo.estado}${cargo.saldo > 0 ? `, debe ${dinero(cargo.saldo)}` : ""}`

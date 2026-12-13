@@ -60,7 +60,7 @@
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
   --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
+  --muted-foreground: oklch(0.5 0.01 260);
   --accent: oklch(0.97 0 0);
   --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.577 0.245 27.325);
@@ -126,6 +126,21 @@
   }
   html {
     @apply font-sans;
+  }
+  /* Tailwind 4 ya no pone la manita en los botones: todo lo clicable la lleva. */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"],
+  select,
+  summary {
+    cursor: pointer;
+  }
+  /* Foco visible para teclado en enlaces y controles que no traen su propio anillo. */
+  a:focus-visible,
+  [role="tab"]:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+    border-radius: 6px;
   }
 }
 /* ── Movimiento ─────────────────────────────────────────────────────────────

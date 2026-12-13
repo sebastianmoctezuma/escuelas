@@ -49,7 +49,7 @@ export function Filtros({
             const valor = e.target.value
             temporizador.current = setTimeout(() => aplicar({ q: valor }), 220)
           }}
-          className="h-9 w-full rounded-xl border-0 bg-black/[0.045] pr-8 pl-9 text-sm outline-none placeholder:text-muted-foreground focus-visible:bg-background focus-visible:ring-3 focus-visible:ring-ring/40 [&::-webkit-search-cancel-button]:hidden"
+          className="h-10 w-full rounded-xl border-0 bg-black/[0.045] pr-8 pl-9 text-sm outline-none placeholder:text-muted-foreground focus-visible:bg-background focus-visible:ring-3 focus-visible:ring-ring/40 [&::-webkit-search-cancel-button]:hidden"
         />
         {q && (
           <button
@@ -72,7 +72,7 @@ export function Filtros({
           value={params.get(s.nombre) ?? ""}
           onChange={(e) => aplicar({ [s.nombre]: e.target.value })}
           className={cn(
-            "h-9 appearance-none rounded-xl border-0 bg-black/[0.045] bg-[url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2214%22 height=%2214%22 fill=%22none%22 stroke=%22%23888%22 stroke-width=%222%22 viewBox=%220 0 24 24%22><path d=%22m7 10 5 5 5-5%22/></svg>')] bg-[right_0.6rem_center] bg-no-repeat pr-8 pl-3 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/40"
+            "h-10 appearance-none rounded-xl border-0 bg-black/[0.045] bg-[url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2214%22 height=%2214%22 fill=%22none%22 stroke=%22%23888%22 stroke-width=%222%22 viewBox=%220 0 24 24%22><path d=%22m7 10 5 5 5-5%22/></svg>')] bg-[right_0.6rem_center] bg-no-repeat pr-8 pl-3 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/40"
           )}
         >
           <option value="">{s.etiqueta}</option>

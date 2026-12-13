@@ -98,7 +98,7 @@ async function Resumen() {
             <Tarjeta className="flex flex-col gap-5 p-5 lg:col-span-5">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <p className="text-[15px] font-semibold tracking-[-0.01em]">Cobranza de {nombreMes}</p>
+                  <h2 className="text-[15px] font-semibold tracking-[-0.01em]">Cobranza de {nombreMes}</h2>
                   <p className="text-xs text-muted-foreground">
                     {pagaron} de {cargosMes.length} colegiaturas pagadas
                   </p>
@@ -155,7 +155,7 @@ async function Resumen() {
           <Tarjeta className="flex flex-col gap-4 p-5">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-[15px] font-semibold tracking-[-0.01em]">Deben más</p>
+                <h2 className="text-[15px] font-semibold tracking-[-0.01em]">Deben más</h2>
                 <p className="text-xs text-muted-foreground">Saldo vencido más alto</p>
               </div>
               <Link href="/adeudos" aria-label="Ver todos los adeudos" className="grid size-8 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">
@@ -213,18 +213,18 @@ async function Resumen() {
                 <GraduationCapIcon size={22} weight="fill" className="text-white/80" />
               </div>
               <div>
-                <p className="font-heading text-xl font-semibold tracking-[-0.015em]">{actual?.nombre ?? "Todas las escuelas"}</p>
+                <h2 className="font-heading text-xl font-semibold tracking-[-0.015em]">{actual?.nombre ?? "Todas las escuelas"}</h2>
                 <p className="text-sm text-white/60">
                   {actual ? `${ahora.alumnos} alumnos` : `${ctx.escuelas.length} escuelas · ${ahora.alumnos} alumnos`}
                 </p>
               </div>
               <div className="flex items-end justify-between">
                 <div>
-                  <p className="text-[11px] text-white/50 uppercase">Al corriente</p>
+                  <p className="text-xs text-white/50 uppercase">Al corriente</p>
                   <p className="text-lg font-semibold tabular-nums">{alCorriente} %</p>
                 </div>
                 <div className="text-right">
-                  <p className="text-[11px] text-white/50 uppercase">Cobrado en {nombreMes}</p>
+                  <p className="text-xs text-white/50 uppercase">Cobrado en {nombreMes}</p>
                   <p className="text-lg font-semibold tabular-nums">{dinero(ahora.cobrado)}</p>
                 </div>
               </div>
@@ -234,9 +234,9 @@ async function Resumen() {
           {/* Meta del mes */}
           <Tarjeta className="flex flex-col gap-4 p-5">
             <div>
-              <p className="font-heading text-[22px] leading-tight font-semibold tracking-[-0.02em]">
+              <h2 className="font-heading text-[22px] leading-tight font-semibold tracking-[-0.02em]">
                 {pendiente > 0 ? `Faltan ${dinero(pendiente)}` : "Mes cobrado"}
-              </p>
+              </h2>
               <p className="mt-1 text-sm text-muted-foreground">
                 {pendiente > 0
                   ? `Para completar la colegiatura de ${nombreMes}. Más ${dinero(ahora.vencido - pendiente > 0 ? ahora.vencido - pendiente : 0)} vencidos de meses anteriores.`
@@ -297,7 +297,7 @@ function Mini({
     <Tarjeta className="flex flex-col justify-between gap-4 p-4">
       <div className="flex items-center gap-2">
         <IconoChip icono={Icono} color={color} tamano="sm" />
-        <span className="truncate text-[13px] font-medium">{etiqueta}</span>
+        <h2 className="truncate text-[13px] font-medium">{etiqueta}</h2>
       </div>
       <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
         <span className="font-heading text-[22px] leading-none font-semibold tracking-[-0.025em] tabular-nums">{valor}</span>
@@ -311,7 +311,7 @@ function Mini({
           detalle && <span className="text-xs text-muted-foreground">{detalle}</span>
         )}
       </div>
-      {pie && cambio != null && <span className="-mt-3 text-[11px] text-muted-foreground">{pie}</span>}
+      {pie && cambio != null && <span className="-mt-3 text-xs text-muted-foreground">{pie}</span>}
     </Tarjeta>
   )
 }

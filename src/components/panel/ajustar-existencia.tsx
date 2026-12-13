@@ -32,7 +32,7 @@ export function AjustarExistencia({
     })
 
   const boton =
-    "grid size-7 place-items-center rounded-lg text-muted-foreground transition-[transform,background-color,color] duration-150 hover:bg-muted hover:text-foreground active:scale-[0.9] disabled:pointer-events-none disabled:opacity-30"
+    "relative grid size-7 place-items-center rounded-lg before:absolute before:-inset-2 before:content-[''] text-muted-foreground transition-[transform,background-color,color] duration-150 hover:bg-muted hover:text-foreground active:scale-[0.9] disabled:pointer-events-none disabled:opacity-30"
 
   return (
     <div className="flex items-center justify-end gap-1">
