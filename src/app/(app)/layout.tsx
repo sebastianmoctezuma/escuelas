@@ -57,6 +57,6 @@ async function Selector() {
 }
 
 async function Usuario() {
-  const { nombre, usuario } = await getContexto()
-  return <MenuUsuario nombre={nombre} correo={usuario.email ?? ""} />
+  const { nombre, correo } = await getContexto()
+  return <MenuUsuario nombre={nombre} correo={correo} />
 }

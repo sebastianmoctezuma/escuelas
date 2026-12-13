@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { Suspense } from "react"
-import { getContexto } from "@/lib/contexto"
+import { datosBecas } from "@/lib/datos"
 import { describirBeca } from "@/lib/consultas"
 import { dinero } from "@/lib/formato"
 import { Encabezado } from "@/components/panel/encabezado"
@@ -15,6 +15,7 @@ export default function BecasPage() {
   return (
     <div className="flex flex-col gap-6">
       <Encabezado
+        href="/becas"
         titulo="Becas"
         descripcion="Descuentos del ciclo activo. Para asignar una, abre el estado de cuenta del alumno."
       />
@@ -26,20 +27,9 @@ export default function BecasPage() {
 }
 
 async function Lista() {
-  const ctx = await getContexto()
-  const { data: becas } = await ctx.supabase
-    .from("becas")
-    .select("id, escuela_id, alumno_id, tipo, valor, motivo, aplica_inscripcion, alumnos(nombre, apellidos, grado, nivel)")
-    .in("escuela_id", ctx.ids)
-    .order("valor", { ascending: false })
-
-  const lista = becas ?? []
-  const { data: descuentos } = lista.length
-    ? await ctx.supabase.from("v_cargos").select("alumno_id, descuento").in("alumno_id", lista.map((b) => b.alumno_id)).gt("descuento", 0)
-    : { data: [] }
-  const descuentoDe = new Map<string, number>()
-  for (const d of descuentos ?? []) descuentoDe.set(d.alumno_id!, (descuentoDe.get(d.alumno_id!) ?? 0) + Number(d.descuento))
-  const totalDescuento = [...descuentoDe.values()].reduce((t, n) => t + n, 0)
+  const { lista, descuentos, ctx } = await datosBecas()
+  const descuentoDe = new Map(Object.entries(descuentos))
+  const totalDescuento = Object.values(descuentos).reduce((t, n) => t + n, 0)
   const escribible = new Set(ctx.escribibles.filter((e) => e.rol === "dueno" || e.rol === "admin").map((e) => e.id))
 
   return (
@@ -57,7 +47,7 @@ async function Lista() {
           <ul className="divide-y divide-black/[0.05]">
             {lista.map((b) => (
               <li key={b.id} className="flex items-center gap-4 px-5 py-3">
-                <span className="grid h-9 w-14 shrink-0 place-items-center rounded-xl bg-violet-500/10 text-sm font-semibold text-violet-700 tabular-nums dark:text-violet-300">
+                <span className="grid h-9 w-14 shrink-0 place-items-center rounded-xl bg-primary/[0.07] text-sm font-semibold text-primary tabular-nums">
                   {describirBeca(b)}
                 </span>
                 <Link href={`/alumnos/${b.alumno_id}`} className="min-w-0 flex-1 hover:underline">

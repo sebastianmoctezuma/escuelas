@@ -1,8 +1,8 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { Suspense } from "react"
-import { PhoneIcon } from "lucide-react"
-import { getContexto } from "@/lib/contexto"
+import { PhoneIcon } from "@/components/iconos"
+import { datosAdeudos } from "@/lib/datos"
 import { textoBusqueda } from "@/lib/consultas"
 import { dinero, fecha, hoyMx } from "@/lib/formato"
 import { Encabezado } from "@/components/panel/encabezado"
@@ -19,7 +19,7 @@ const NIVELES = ["Preescolar", "Primaria", "Secundaria"].map((n) => ({ valor: n,
 export default function AdeudosPage({ searchParams }: { searchParams: Params }) {
   return (
     <div className="flex flex-col gap-6">
-      <Encabezado titulo="Adeudos" descripcion="Alumnos con pagos vencidos, del mayor al menor." />
+      <Encabezado href="/adeudos" titulo="Adeudos" descripcion="Alumnos con pagos vencidos, del mayor al menor." />
       <Suspense fallback={<Skeleton className="h-9 w-80 rounded-xl" />}>
         <Filtros placeholder="Buscar alumno o tutor" selects={[{ nombre: "nivel", etiqueta: "Todos los niveles", opciones: NIVELES }]} />
       </Suspense>
@@ -31,21 +31,9 @@ export default function AdeudosPage({ searchParams }: { searchParams: Params }) 
 }
 
 async function Lista({ searchParams }: { searchParams: Params }) {
-  const [{ q, nivel }, ctx] = await Promise.all([searchParams, getContexto()])
+  const { q, nivel } = await searchParams
   const texto = textoBusqueda(q)
-
-  let consulta = ctx.supabase
-    .from("v_saldos_alumno")
-    .select("alumno_id, escuela_id, nombre, apellidos, nivel, grado, grupo, tutor_nombre, tutor_telefono, vencido, cargos_vencidos, vencido_desde")
-    .in("escuela_id", ctx.ids)
-    .eq("activo", true)
-    .gt("vencido", 0)
-    .order("vencido", { ascending: false })
-    .limit(300)
-  if (texto) consulta = consulta.or(`nombre.ilike.%${texto}%,apellidos.ilike.%${texto}%,tutor_nombre.ilike.%${texto}%`)
-  if (nivel) consulta = consulta.eq("nivel", nivel)
-  const { data: deudores } = await consulta
-  const lista = deudores ?? []
+  const { lista, ctx } = await datosAdeudos(texto, nivel ?? "")
   const total = lista.reduce((t, d) => t + Number(d.vencido), 0)
   const hoy = hoyMx()
   const dias = (desde: string) => Math.max(0, Math.round((Date.parse(hoy) - Date.parse(desde)) / 86_400_000))

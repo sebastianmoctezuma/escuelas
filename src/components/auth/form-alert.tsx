@@ -1,4 +1,4 @@
-import { CircleAlertIcon, CircleCheckIcon } from "lucide-react"
+import { CircleAlertIcon, CircleCheckIcon } from "@/components/iconos"
 import { cn } from "@/lib/utils"
 
 export function FormAlert({ tipo = "error", children }: { tipo?: "error" | "exito"; children: React.ReactNode }) {

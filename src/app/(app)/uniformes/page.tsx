@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import { Suspense } from "react"
-import { getContexto } from "@/lib/contexto"
+import { datosUniformes } from "@/lib/datos"
 import { dinero } from "@/lib/formato"
 import { Encabezado } from "@/components/panel/encabezado"
 import { Indicador, Tarjeta, TituloTarjeta, Vacio } from "@/components/panel/tarjetas"
@@ -19,7 +19,7 @@ const ordenTalla = (t: string) => {
 export default function UniformesPage() {
   return (
     <div className="flex flex-col gap-6">
-      <Encabezado titulo="Uniformes" descripcion="Inventario por prenda y talla. Usa − y + al vender o recibir piezas." />
+      <Encabezado href="/uniformes" titulo="Uniformes" descripcion="Inventario por prenda y talla. Usa − y + al vender o recibir piezas." />
       <Suspense fallback={<Skeleton className="h-[520px] w-full rounded-2xl" />}>
         <Inventario />
       </Suspense>
@@ -28,14 +28,7 @@ export default function UniformesPage() {
 }
 
 async function Inventario() {
-  const ctx = await getContexto()
-  const { data } = await ctx.supabase
-    .from("uniformes")
-    .select("id, escuela_id, prenda, talla, precio, existencia, minimo")
-    .in("escuela_id", ctx.ids)
-    .order("prenda")
-
-  const uniformes = data ?? []
+  const { lista: uniformes, ctx } = await datosUniformes()
   if (!uniformes.length) {
     return (
       <Tarjeta>

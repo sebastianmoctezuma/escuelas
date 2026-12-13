@@ -1,7 +1,7 @@
 "use client"
 
 import { useFormStatus } from "react-dom"
-import { Loader2Icon } from "lucide-react"
+import { Loader2Icon } from "@/components/iconos"
 import { Button } from "@/components/ui/button"
 
 // El botón responde al presionar (scale 0.97 en el Button base) y, mientras el servidor

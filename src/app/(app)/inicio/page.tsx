@@ -4,17 +4,21 @@ import { Suspense } from "react"
 import {
   ArrowDownRightIcon,
   ArrowUpRightIcon,
-  BanknoteIcon,
-  ChevronRightIcon,
+  CaretRightIcon,
   GraduationCapIcon,
+  MoneyIcon,
   ReceiptIcon,
-  ScaleIcon,
-  TriangleAlertIcon,
-  UsersIcon,
-} from "lucide-react"
+  ScalesIcon,
+  UsersThreeIcon,
+  WarningIcon,
+} from "@phosphor-icons/react/ssr"
+import type { Icon } from "@phosphor-icons/react"
 import { getContexto } from "@/lib/contexto"
-import { dinero, hoyMx, inicioDeMes, mes, mesCorto } from "@/lib/formato"
+import { datosResumen } from "@/lib/datos"
+import { dinero, mes, mesCorto } from "@/lib/formato"
 import { Tarjeta } from "@/components/panel/tarjetas"
+import { IconoChip } from "@/components/panel/icono"
+import type { ColorModulo } from "@/components/panel/navegacion"
 import { AvisoContrasena } from "@/components/panel/aviso-contrasena"
 import { Flujo } from "@/components/resumen/flujo"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -35,71 +39,32 @@ export default function ResumenPage() {
   )
 }
 
-const sumarMeses = (iso: string, n: number) => {
-  const [a, m] = iso.split("-").map(Number)
-  const d = new Date(Date.UTC(a, m - 1 + n, 1))
-  return d.toISOString().slice(0, 10)
-}
-
 function saludo() {
   const hora = Number(new Intl.DateTimeFormat("es-MX", { hour: "numeric", hourCycle: "h23", timeZone: "America/Mexico_City" }).format(new Date()))
   return hora < 12 ? "Buenos días" : hora < 19 ? "Buenas tardes" : "Buenas noches"
 }
 
 async function Resumen() {
-  const ctx = await getContexto()
-  const { supabase, ids, actual } = ctx
-  const hoy = hoyMx()
-  const mesActual = inicioDeMes(hoy)
-  const mesAnterior = sumarMeses(mesActual, -1)
+  const [ctx, r] = await Promise.all([getContexto(), datosResumen()])
+  const { actual } = ctx
+  const { mesActual, mesAnterior, dia, antes } = r
+  const ciclos = r.ciclo ? [{ nombre: r.ciclo }] : []
 
-  const { data: ciclos } = await supabase.from("ciclos").select("inicio, meses, nombre").in("escuela_id", ids).eq("activo", true)
-  const inicioCiclo = ciclos?.map((c) => c.inicio).sort()[0] ?? mesActual
-  const finCiclo = ciclos?.map((c) => sumarMeses(c.inicio, c.meses - 1)).sort().at(-1) ?? mesActual
-
-  // Comparación justa: este mes hasta hoy contra el mes pasado hasta el mismo día.
-  const dia = Number(hoy.slice(8, 10))
-  // Día siguiente al mismo día del mes pasado, sin pasarse del mes (31 de marzo → 1 de marzo, no "31 de febrero").
-  const [ap, mp] = mesAnterior.split("-").map(Number)
-  const corte = [new Date(Date.UTC(ap, mp - 1, dia + 1)).toISOString().slice(0, 10), mesActual].sort()[0]
-
-  const [mensual, esteMes, pagosAntes, gastosAntes, colegiaturas, deudores] = await Promise.all([
-    supabase.rpc("resumen_mensual", { p_escuelas: ids, p_desde: inicioCiclo, p_hasta: finCiclo }),
-    supabase.rpc("resumen_escuelas", { p_escuelas: ids, p_mes: hoy }),
-    supabase.from("pagos").select("monto").in("escuela_id", ids).gte("fecha", mesAnterior).lt("fecha", corte),
-    supabase.from("gastos").select("monto").in("escuela_id", ids).gte("fecha", mesAnterior).lt("fecha", corte),
-    supabase.from("v_cargos").select("total, saldo, estado").in("escuela_id", ids).eq("concepto", "colegiatura").eq("periodo", mesActual),
-    supabase
-      .from("v_saldos_alumno")
-      .select("alumno_id, nombre, apellidos, grado, nivel, vencido")
-      .in("escuela_id", ids)
-      .eq("activo", true)
-      .gt("vencido", 0)
-      .order("vencido", { ascending: false })
-      .limit(6),
-  ])
-
-  const suma = (filas: typeof esteMes.data) =>
-    (filas ?? []).reduce(
-      (t, e) => ({
-        alumnos: t.alumnos + Number(e.alumnos),
-        cobrado: t.cobrado + Number(e.cobrado_mes),
-        gastos: t.gastos + Number(e.gastos_mes),
-        vencido: t.vencido + Number(e.vencido),
-        conAdeudo: t.conAdeudo + Number(e.alumnos_con_adeudo),
-      }),
-      { alumnos: 0, cobrado: 0, gastos: 0, vencido: 0, conAdeudo: 0 }
-    )
-  const ahora = suma(esteMes.data)
-  const antes = {
-    cobrado: (pagosAntes.data ?? []).reduce((t, p) => t + Number(p.monto), 0),
-    gastos: (gastosAntes.data ?? []).reduce((t, g) => t + Number(g.monto), 0),
-  }
+  const ahora = r.porEscuela.reduce(
+    (t, e) => ({
+      alumnos: t.alumnos + e.alumnos,
+      cobrado: t.cobrado + e.cobrado,
+      gastos: t.gastos + e.gastos,
+      vencido: t.vencido + e.vencido,
+      conAdeudo: t.conAdeudo + e.conAdeudo,
+    }),
+    { alumnos: 0, cobrado: 0, gastos: 0, vencido: 0, conAdeudo: 0 }
+  )
 
   // Cobranza del mes: lo que se espera de colegiaturas de este mes y cuánto ya entró.
-  const cargosMes = colegiaturas.data ?? []
-  const esperado = cargosMes.reduce((t, c) => t + Number(c.total), 0)
-  const pendiente = cargosMes.reduce((t, c) => t + Number(c.saldo), 0)
+  const cargosMes = r.colegiaturasMes
+  const esperado = cargosMes.reduce((t, c) => t + c.total, 0)
+  const pendiente = cargosMes.reduce((t, c) => t + c.saldo, 0)
   const cobradoMes = esperado - pendiente
   const avance = esperado ? Math.round((cobradoMes / esperado) * 100) : 0
   const pagaron = cargosMes.filter((c) => c.estado === "pagado").length
@@ -110,13 +75,7 @@ async function Resumen() {
   const nombreMes = mes(mesActual)
   const primerNombre = ctx.nombre.split(" ")[0]
 
-  const meses = (mensual.data ?? []).map((m) => ({
-    mes: m.mes,
-    etiqueta: mesCorto(m.mes),
-    ingresos: Number(m.ingresos),
-    gastos: Number(m.gastos),
-    futuro: m.mes > mesActual,
-  }))
+  const meses = r.mensual.map((m) => ({ ...m, etiqueta: mesCorto(m.mes), futuro: m.mes > mesActual }))
 
   return (
     <div className="flex flex-col gap-6">
@@ -156,18 +115,18 @@ async function Resumen() {
                 </div>
               </div>
               <div className="grid grid-cols-3 gap-2">
-                <Acceso href="/colegiaturas" icono={BanknoteIcon} texto="Cobrar" />
-                <Acceso href="/alumnos" icono={GraduationCapIcon} texto="Inscribir" />
-                <Acceso href="/gastos" icono={ReceiptIcon} texto="Gasto" />
+                <Acceso href="/colegiaturas" icono={MoneyIcon} color="verde" texto="Cobrar" />
+                <Acceso href="/alumnos" icono={GraduationCapIcon} color="indigo" texto="Inscribir" />
+                <Acceso href="/gastos" icono={ReceiptIcon} color="naranja" texto="Gasto" />
               </div>
             </Tarjeta>
 
             {/* Indicadores con tendencia */}
             <div className="grid grid-cols-2 gap-4 lg:col-span-7">
-              <Mini icono={TriangleAlertIcon} color="amber" etiqueta="Vencido" valor={dinero(ahora.vencido)} detalle={`${ahora.conAdeudo} alumnos`} />
+              <Mini icono={WarningIcon} color="rojo" etiqueta="Vencido" valor={dinero(ahora.vencido)} detalle={`${ahora.conAdeudo} alumnos`} />
               <Mini
                 icono={ReceiptIcon}
-                color="slate"
+                color="naranja"
                 etiqueta="Gastos del mes"
                 valor={dinero(ahora.gastos)}
                 cambio={variacion(ahora.gastos, antes.gastos)}
@@ -175,14 +134,14 @@ async function Resumen() {
                 pie={`vs. 1–${dia} de ${mes(mesAnterior)}`}
               />
               <Mini
-                icono={ScaleIcon}
-                color="emerald"
+                icono={ScalesIcon}
+                color="verde"
                 etiqueta="Balance del mes"
                 valor={dinero(balance)}
                 cambio={variacion(balance, balanceAntes)}
                 pie={`vs. 1–${dia} de ${mes(mesAnterior)}`}
               />
-              <Mini icono={UsersIcon} color="blue" etiqueta="Alumnos" valor={String(ahora.alumnos)} detalle={`${alCorriente} % al corriente`} />
+              <Mini icono={UsersThreeIcon} color="indigo" etiqueta="Alumnos" valor={String(ahora.alumnos)} detalle={`${alCorriente} % al corriente`} />
             </div>
           </div>
 
@@ -200,15 +159,15 @@ async function Resumen() {
                 <p className="text-xs text-muted-foreground">Saldo vencido más alto</p>
               </div>
               <Link href="/adeudos" aria-label="Ver todos los adeudos" className="grid size-8 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">
-                <ChevronRightIcon className="size-4" />
+                <CaretRightIcon size={16} weight="bold" />
               </Link>
             </div>
-            {(deudores.data ?? []).length === 0 ? (
+            {(r.deudores).length === 0 ? (
               <p className="py-4 text-sm text-muted-foreground">Nadie debe. Todos están al corriente.</p>
             ) : (
               <>
                 <div className="flex -space-x-2">
-                  {deudores.data!.map((d, i) => (
+                  {r.deudores.map((d, i) => (
                     <Link
                       key={d.alumno_id}
                       href={`/alumnos/${d.alumno_id}`}
@@ -224,7 +183,7 @@ async function Resumen() {
                   ))}
                 </div>
                 <ul className="flex flex-col">
-                  {deudores.data!.slice(0, 3).map((d) => (
+                  {r.deudores.slice(0, 3).map((d) => (
                     <li key={d.alumno_id}>
                       <Link href={`/alumnos/${d.alumno_id}`} className="-mx-2 flex items-center justify-between gap-3 rounded-xl px-2 py-2 transition-colors hover:bg-muted">
                         <span className="min-w-0">
@@ -251,7 +210,7 @@ async function Resumen() {
             <div className="relative flex flex-col gap-8">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-medium tracking-wide text-white/60 uppercase">Ciclo {ciclos?.[0]?.nombre ?? ""}</span>
-                <GraduationCapIcon className="size-5 text-white/70" />
+                <GraduationCapIcon size={22} weight="fill" className="text-white/80" />
               </div>
               <div>
                 <p className="font-heading text-xl font-semibold tracking-[-0.015em]">{actual?.nombre ?? "Todas las escuelas"}</p>
@@ -297,35 +256,21 @@ async function Resumen() {
   )
 }
 
-const AVATARES = [
-  "bg-rose-100 text-rose-700",
-  "bg-amber-100 text-amber-700",
-  "bg-sky-100 text-sky-700",
-  "bg-violet-100 text-violet-700",
-  "bg-emerald-100 text-emerald-700",
-  "bg-orange-100 text-orange-700",
-]
+const AVATARES = ["bg-primary/[0.08] text-primary"]
 
 const variacion = (a: number, b: number) => (b ? Math.round(((a - b) / Math.abs(b)) * 100) : null)
 
-function Acceso({ href, icono: Icono, texto }: { href: string; icono: React.ElementType; texto: string }) {
+function Acceso({ href, icono, color, texto }: { href: string; icono: Icon; color: ColorModulo; texto: string }) {
   return (
     <Link
       href={href}
-      className="flex flex-col items-center gap-1.5 rounded-xl bg-black/[0.035] px-2 py-3 text-xs font-medium transition-[transform,background-color] duration-150 ease-[var(--ease-out)] hover:bg-black/[0.06] active:scale-[0.96]"
+      className="flex flex-col items-center gap-2 rounded-xl bg-black/[0.03] px-2 py-3 text-xs font-medium transition-[transform,background-color] duration-150 ease-[var(--ease-out)] hover:bg-black/[0.055] active:scale-[0.96]"
     >
-      <Icono className="size-5 text-primary" />
+      <IconoChip icono={icono} color={color} tamano="md" />
       {texto}
     </Link>
   )
 }
-
-const COLORES = {
-  amber: "bg-amber-500/12 text-amber-700",
-  slate: "bg-slate-500/12 text-slate-700",
-  emerald: "bg-emerald-500/12 text-emerald-700",
-  blue: "bg-primary/10 text-primary",
-} as const
 
 function Mini({
   icono: Icono,
@@ -337,8 +282,8 @@ function Mini({
   cambioInvertido = false,
   pie,
 }: {
-  icono: React.ElementType
-  color: keyof typeof COLORES
+  icono: Icon
+  color: ColorModulo
   etiqueta: string
   valor: string
   detalle?: string
@@ -351,9 +296,7 @@ function Mini({
   return (
     <Tarjeta className="flex flex-col justify-between gap-4 p-4">
       <div className="flex items-center gap-2">
-        <span className={cn("grid size-7 place-items-center rounded-full", COLORES[color])}>
-          <Icono className="size-3.5" />
-        </span>
+        <IconoChip icono={Icono} color={color} tamano="sm" />
         <span className="truncate text-[13px] font-medium">{etiqueta}</span>
       </div>
       <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
@@ -362,7 +305,7 @@ function Mini({
           <span className={cn("inline-flex items-center text-xs font-medium tabular-nums", bueno ? "text-emerald-700" : "text-red-600")}>
             {cambio >= 0 ? "+" : ""}
             {cambio} %
-            {cambio >= 0 ? <ArrowUpRightIcon className="size-3.5" /> : <ArrowDownRightIcon className="size-3.5" />}
+            {cambio >= 0 ? <ArrowUpRightIcon size={13} weight="bold" /> : <ArrowDownRightIcon size={13} weight="bold" />}
           </span>
         ) : (
           detalle && <span className="text-xs text-muted-foreground">{detalle}</span>

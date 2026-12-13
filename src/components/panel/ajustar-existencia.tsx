@@ -1,7 +1,7 @@
 "use client"
 
 import { useOptimistic, useTransition } from "react"
-import { MinusIcon, PlusIcon } from "lucide-react"
+import { MinusIcon, PlusIcon } from "@/components/iconos"
 import { toast } from "sonner"
 import { ajustarExistencia } from "@/app/(app)/acciones"
 import { cn } from "@/lib/utils"

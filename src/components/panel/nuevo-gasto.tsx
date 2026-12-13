@@ -1,6 +1,6 @@
 "use client"
 
-import { PlusIcon } from "lucide-react"
+import { PlusIcon } from "@/components/iconos"
 import { Button } from "@/components/ui/button"
 import { FormularioDialogo, Campo, Seleccion } from "./formulario"
 import { registrarGasto } from "@/app/(app)/acciones"

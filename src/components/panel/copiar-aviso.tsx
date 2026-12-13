@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { CheckIcon, CopyIcon } from "lucide-react"
+import { CheckIcon, CopyIcon } from "@/components/iconos"
 import { Button } from "@/components/ui/button"
 
 // Copia un recordatorio de pago listo para pegar en un mensaje o un aviso. El ícono

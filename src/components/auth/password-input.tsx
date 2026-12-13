@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { EyeIcon, EyeOffIcon } from "lucide-react"
+import { EyeIcon, EyeOffIcon } from "@/components/iconos"
 import { Input } from "@/components/ui/input"
 
 type Props = Omit<React.ComponentProps<typeof Input>, "type">

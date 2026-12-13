@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { Suspense } from "react"
-import { getContexto } from "@/lib/contexto"
+import { datosColegiaturas } from "@/lib/datos"
 import { textoBusqueda } from "@/lib/consultas"
 import { dinero, hoyMx, mes, mesCorto } from "@/lib/formato"
 import { Encabezado } from "@/components/panel/encabezado"
@@ -19,7 +19,7 @@ const NIVELES = ["Preescolar", "Primaria", "Secundaria"].map((n) => ({ valor: n,
 export default function ColegiaturasPage({ searchParams }: { searchParams: Params }) {
   return (
     <div className="flex flex-col gap-6">
-      <Encabezado titulo="Colegiaturas" descripcion="Quién ya pagó cada mes. Toca un mes pendiente para registrar el pago." />
+      <Encabezado href="/colegiaturas" titulo="Colegiaturas" descripcion="Quién ya pagó cada mes. Toca un mes pendiente para registrar el pago." />
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <Suspense fallback={<Skeleton className="h-9 w-80 rounded-xl" />}>
           <Filtros placeholder="Buscar alumno" selects={[{ nombre: "nivel", etiqueta: "Todos los niveles", opciones: NIVELES }]} />
@@ -39,25 +39,11 @@ export default function ColegiaturasPage({ searchParams }: { searchParams: Param
 }
 
 async function Cuadricula({ searchParams }: { searchParams: Params }) {
-  const [{ q, nivel }, ctx] = await Promise.all([searchParams, getContexto()])
+  const { q, nivel } = await searchParams
   const texto = textoBusqueda(q)
+  const { alumnos, cargos, ctx } = await datosColegiaturas(texto, nivel ?? "")
 
-  let consultaAlumnos = ctx.supabase
-    .from("alumnos")
-    .select("id, escuela_id, nombre, apellidos, grado, nivel")
-    .in("escuela_id", ctx.ids)
-    .eq("activo", true)
-    .order("apellidos")
-    .limit(300)
-  if (texto) consultaAlumnos = consultaAlumnos.or(`nombre.ilike.%${texto}%,apellidos.ilike.%${texto}%`)
-  if (nivel) consultaAlumnos = consultaAlumnos.eq("nivel", nivel)
-
-  const [{ data: alumnos }, { data: ciclos }] = await Promise.all([
-    consultaAlumnos,
-    ctx.supabase.from("ciclos").select("inicio, meses").in("escuela_id", ctx.ids).eq("activo", true),
-  ])
-
-  if (!alumnos?.length || !ciclos?.length) {
+  if (!alumnos.length) {
     return (
       <Tarjeta>
         <Vacio titulo={texto || nivel ? "Sin resultados" : "Aún no hay colegiaturas"}>
@@ -67,21 +53,15 @@ async function Cuadricula({ searchParams }: { searchParams: Params }) {
     )
   }
 
-  const { data: cargos } = await ctx.supabase
-    .from("v_cargos")
-    .select("id, alumno_id, periodo, estado, saldo, total")
-    .eq("concepto", "colegiatura")
-    .in("alumno_id", alumnos.map((a) => a.id))
-
   // Columnas: todos los meses de los ciclos activos (pueden diferir entre escuelas).
-  const meses = [...new Set((cargos ?? []).map((c) => c.periodo!))].sort()
-  const celda = new Map((cargos ?? []).map((c) => [`${c.alumno_id}|${c.periodo}`, c]))
+  const meses = [...new Set(cargos.map((c) => c.periodo!))].sort()
+  const celda = new Map(cargos.map((c) => [`${c.alumno_id}|${c.periodo}`, c]))
   const escribible = new Set(ctx.escribibles.map((e) => e.id))
   const hoy = hoyMx()
 
   // Avance de cobro por mes (pie de la tabla).
   const avance = meses.map((m) => {
-    const delMes = (cargos ?? []).filter((c) => c.periodo === m && Number(c.total) > 0)
+    const delMes = cargos.filter((c) => c.periodo === m && Number(c.total) > 0)
     const pagados = delMes.filter((c) => c.estado === "pagado").length
     return { mes: m, pct: delMes.length ? Math.round((pagados / delMes.length) * 100) : 0 }
   })
@@ -156,7 +136,7 @@ async function Cuadricula({ searchParams }: { searchParams: Params }) {
       <p className="border-t border-black/[0.05] px-5 py-3 text-xs text-muted-foreground">
         {alumnos.length} alumnos · Saldo vencido en esta vista:{" "}
         <span className="font-medium text-foreground">
-          {dinero((cargos ?? []).filter((c) => c.estado === "vencido").reduce((t, c) => t + Number(c.saldo), 0))}
+          {dinero(cargos.filter((c) => c.estado === "vencido").reduce((t, c) => t + Number(c.saldo), 0))}
         </span>
       </p>
     </Tarjeta>

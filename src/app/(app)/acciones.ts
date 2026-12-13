@@ -1,9 +1,10 @@
 "use server"
 
 import { cookies } from "next/headers"
-import { refresh, revalidatePath } from "next/cache"
+import { refresh, updateTag } from "next/cache"
 import { z } from "zod"
-import { getContexto, COOKIE_ESCUELA } from "@/lib/contexto"
+import { getContexto, COOKIE_ESCUELA, tagEscuela } from "@/lib/contexto"
+import { createClient } from "@/lib/supabase/server"
 
 export type Resultado = { ok?: string; error?: string; errores?: Record<string, string>; id?: string }
 
@@ -50,7 +51,7 @@ const pagoSchema = z.object({
 export async function registrarPago(_: Resultado, formData: FormData): Promise<Resultado> {
   const parsed = pagoSchema.safeParse(Object.fromEntries(formData))
   if (!parsed.success) return { errores: errores(parsed.error.issues) }
-  const { supabase } = await getContexto()
+  const supabase = await createClient()
 
   const { data: cargo } = await supabase
     .from("v_cargos")
@@ -72,7 +73,7 @@ export async function registrarPago(_: Resultado, formData: FormData): Promise<R
     referencia: parsed.data.referencia || null,
   })
   if (error) return { error: mensajeDb(error) }
-  revalidatePath("/", "layout")
+  updateTag(tagEscuela(cargo.escuela_id))
   return listo("Pago registrado.")
 }
 
@@ -92,7 +93,7 @@ const alumnoSchema = z.object({
 export async function crearAlumno(_: Resultado, formData: FormData): Promise<Resultado> {
   const parsed = alumnoSchema.safeParse(Object.fromEntries(formData))
   if (!parsed.success) return { errores: errores(parsed.error.issues) }
-  const { supabase } = await getContexto()
+  const supabase = await createClient()
   const d = parsed.data
 
   const { data: alumno, error } = await supabase
@@ -104,7 +105,7 @@ export async function crearAlumno(_: Resultado, formData: FormData): Promise<Res
 
   // Inscripción + colegiaturas del ciclo activo según la tarifa del nivel.
   const { error: errorCargos } = await supabase.rpc("generar_cargos", { p_alumno: alumno.id })
-  revalidatePath("/", "layout")
+  updateTag(tagEscuela(d.escuela_id))
   if (errorCargos) {
     return { ok: "Alumno guardado, pero no se generaron sus cobros: revisa que el nivel tenga tarifa.", id: alumno.id }
   }
@@ -125,7 +126,7 @@ const becaSchema = z
 export async function asignarBeca(_: Resultado, formData: FormData): Promise<Resultado> {
   const parsed = becaSchema.safeParse(Object.fromEntries(formData))
   if (!parsed.success) return { errores: errores(parsed.error.issues) }
-  const { supabase } = await getContexto()
+  const supabase = await createClient()
 
   const { data: alumno } = await supabase.from("alumnos").select("id, escuela_id").eq("id", parsed.data.alumno_id).single()
   if (!alumno) return { error: "No encontramos al alumno." }
@@ -150,15 +151,16 @@ export async function asignarBeca(_: Resultado, formData: FormData): Promise<Res
     { onConflict: "alumno_id,ciclo_id" }
   )
   if (error) return { error: mensajeDb(error) }
-  revalidatePath("/", "layout")
+  updateTag(tagEscuela(alumno.escuela_id))
   return listo("Beca guardada. Ya se refleja en sus colegiaturas.")
 }
 
 export async function quitarBeca(becaId: string): Promise<Resultado> {
-  const { supabase } = await getContexto()
-  const { error } = await supabase.from("becas").delete().eq("id", becaId)
+  const supabase = await createClient()
+  const { data: borrada, error } = await supabase.from("becas").delete().eq("id", becaId).select("escuela_id").maybeSingle()
   if (error) return { error: mensajeDb(error) }
-  revalidatePath("/", "layout")
+  if (!borrada) return { error: "No tienes permiso para retirar esta beca." }
+  updateTag(tagEscuela(borrada.escuela_id))
   return listo("Beca retirada.")
 }
 
@@ -175,22 +177,23 @@ const gastoSchema = z.object({
 export async function registrarGasto(_: Resultado, formData: FormData): Promise<Resultado> {
   const parsed = gastoSchema.safeParse(Object.fromEntries(formData))
   if (!parsed.success) return { errores: errores(parsed.error.issues) }
-  const { supabase } = await getContexto()
+  const supabase = await createClient()
   const { error } = await supabase.from("gastos").insert(parsed.data)
   if (error) return { error: mensajeDb(error) }
-  revalidatePath("/", "layout")
+  updateTag(tagEscuela(parsed.data.escuela_id))
   return listo("Gasto registrado.")
 }
 
 // ── Uniformes ───────────────────────────────────────────────────────────────
 export async function ajustarExistencia(uniformeId: string, delta: number): Promise<Resultado> {
   if (!Number.isInteger(delta) || Math.abs(delta) > 1000) return { error: "Cantidad inválida." }
-  const { supabase } = await getContexto()
+  const supabase = await createClient()
   // Atómico en Postgres: existencia = existencia + delta.
   const { data, error } = await supabase.rpc("ajustar_existencia", { p_uniforme: uniformeId, p_delta: delta })
   if (error?.code === "23514") return { error: "No hay suficientes piezas." }
   if (error) return { error: mensajeDb(error) }
   if (data === null) return { error: "No encontramos esa prenda o no tienes permiso." }
-  revalidatePath("/uniformes")
+  const { data: u } = await supabase.from("uniformes").select("escuela_id").eq("id", uniformeId).single()
+  if (u) updateTag(tagEscuela(u.escuela_id))
   return listo("Inventario actualizado.")
 }

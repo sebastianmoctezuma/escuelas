@@ -1,8 +1,9 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { Suspense } from "react"
-import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react"
+import { ChevronLeftIcon, ChevronRightIcon } from "@/components/iconos"
 import { getContexto } from "@/lib/contexto"
+import { datosGastos } from "@/lib/datos"
 import { dinero, fechaCorta, hoyMx, mesAnio, METODOS } from "@/lib/formato"
 import { Encabezado } from "@/components/panel/encabezado"
 import { Indicador, Tarjeta, TituloTarjeta, Vacio } from "@/components/panel/tarjetas"
@@ -35,35 +36,17 @@ async function Contenido({ searchParams }: { searchParams: Params }) {
   const actual = hoy.slice(0, 7)
   const ym = mes && /^\d{4}-\d{2}$/.test(mes) && mes <= actual ? mes : actual
   const desde = `${ym}-01`
-  const hasta = `${sumarMes(ym, 1)}-01`
 
-  const [{ data: gastos }, { data: anterior }] = await Promise.all([
-    ctx.supabase
-      .from("gastos")
-      .select("id, escuela_id, categoria, descripcion, monto, fecha, metodo")
-      .in("escuela_id", ctx.ids)
-      .gte("fecha", desde)
-      .lt("fecha", hasta)
-      .order("fecha", { ascending: false }),
-    ctx.supabase
-      .from("gastos")
-      .select("monto")
-      .in("escuela_id", ctx.ids)
-      .gte("fecha", `${sumarMes(ym, -1)}-01`)
-      .lt("fecha", desde),
-  ])
-
-  const lista = gastos ?? []
+  const { lista, totalAnterior } = await datosGastos(ym)
   const total = lista.reduce((t, g) => t + Number(g.monto), 0)
-  const totalAnterior = (anterior ?? []).reduce((t, g) => t + Number(g.monto), 0)
   const cambio = totalAnterior ? Math.round(((total - totalAnterior) / totalAnterior) * 100) : null
   const porCategoria = [...lista.reduce((m, g) => m.set(g.categoria, (m.get(g.categoria) ?? 0) + Number(g.monto)), new Map<string, number>())]
     .sort((a, b) => b[1] - a[1])
-  const administrables = ctx.escuelas.filter((e) => ctx.ids.includes(e.id) && (e.rol === "dueno" || e.rol === "admin"))
+  const administrables = ctx.escuelas.filter((e) => ctx.ids.includes(e.id) && ctx.esAdmin(e.id))
 
   return (
     <>
-      <Encabezado titulo="Gastos" descripcion={ctx.actual?.nombre ?? "Todas las escuelas"}>
+      <Encabezado href="/gastos" titulo="Gastos" descripcion={ctx.actual?.nombre ?? "Todas las escuelas"}>
         <nav aria-label="Cambiar de mes" className="flex items-center gap-1 rounded-xl bg-black/[0.045] p-1">
           <Link
             href={`/gastos?mes=${sumarMes(ym, -1)}`}

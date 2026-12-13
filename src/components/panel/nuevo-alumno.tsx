@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import { useRouter } from "next/navigation"
-import { PlusIcon } from "lucide-react"
+import { PlusIcon } from "@/components/iconos"
 import { Button } from "@/components/ui/button"
 import { FormularioDialogo, Campo, Seleccion } from "./formulario"
 import { crearAlumno } from "@/app/(app)/acciones"

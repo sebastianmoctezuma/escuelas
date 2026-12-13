@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useTransition } from "react"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
-import { Loader2Icon, SearchIcon, XIcon } from "lucide-react"
+import { Loader2Icon, SearchIcon, XIcon } from "@/components/iconos"
 import { cn } from "@/lib/utils"
 
 // Búsqueda y filtros en la URL (?q=&nivel=): se pueden compartir y sobreviven a recargar.

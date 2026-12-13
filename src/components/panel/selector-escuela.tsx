@@ -1,7 +1,7 @@
 "use client"
 
 import { useOptimistic, useTransition } from "react"
-import { CheckIcon, ChevronsUpDownIcon, Loader2Icon, SchoolIcon } from "lucide-react"
+import { CheckIcon, ChevronsUpDownIcon, Loader2Icon, SchoolIcon } from "@/components/iconos"
 import {
   DropdownMenu,
   DropdownMenuContent,

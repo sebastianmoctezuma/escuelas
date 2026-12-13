@@ -2,8 +2,8 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { Suspense } from "react"
-import { ChevronLeftIcon, MailIcon, PhoneIcon } from "lucide-react"
-import { getContexto } from "@/lib/contexto"
+import { ChevronLeftIcon, MailIcon, PhoneIcon } from "@/components/iconos"
+import { datosEstadoDeCuenta } from "@/lib/datos"
 import { describirBeca } from "@/lib/consultas"
 import { dinero, fecha, fechaCorta, hoyMx, mes, METODOS } from "@/lib/formato"
 import { Indicador, Tarjeta, TituloTarjeta, Vacio } from "@/components/panel/tarjetas"
@@ -33,22 +33,17 @@ export default function AlumnoPage({ params }: { params: Params }) {
 const CONCEPTO = { inscripcion: "Inscripción", colegiatura: "Colegiatura", uniforme: "Uniforme", otro: "Otro" } as const
 
 async function EstadoDeCuenta({ params }: { params: Params }) {
-  const [{ id }, ctx] = await Promise.all([params, getContexto()])
+  const { id } = await params
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound()
-
-  const [{ data: alumno }, { data: cargos }, { data: pagos }, { data: beca }] = await Promise.all([
-    ctx.supabase.from("alumnos").select("*").eq("id", id).maybeSingle(),
-    ctx.supabase.from("v_cargos").select("*").eq("alumno_id", id).order("vence"),
-    ctx.supabase.from("pagos").select("id, monto, metodo, fecha, referencia, cargo_id").eq("alumno_id", id).order("fecha", { ascending: false }),
-    ctx.supabase.from("becas").select("tipo, valor, motivo, aplica_inscripcion").eq("alumno_id", id).maybeSingle(),
-  ])
-  // RLS: si no es de sus escuelas, la consulta no regresa nada.
-  if (!alumno) notFound()
+  // Si el alumno no es de sus escuelas, se responde igual que si no existiera.
+  const datos = await datosEstadoDeCuenta(id)
+  if (!datos) notFound()
+  const { alumno, cargos, pagos, beca, ctx } = datos
 
   const hoy = hoyMx()
   const nombre = `${alumno.nombre} ${alumno.apellidos}`
-  const puedeEscribir = ctx.escuelas.some((e) => e.id === alumno.escuela_id && e.rol !== "consulta")
-  const lista = cargos ?? []
+  const puedeEscribir = ctx.puedeEscribir(alumno.escuela_id)
+  const lista = cargos
   const vencido = lista.filter((c) => c.estado === "vencido").reduce((t, c) => t + Number(c.saldo), 0)
   const porVencer = lista.filter((c) => c.estado === "pendiente" || c.estado === "parcial").reduce((t, c) => t + Number(c.saldo), 0)
   const pagado = (pagos ?? []).reduce((t, p) => t + Number(p.monto), 0)
@@ -108,7 +103,7 @@ async function EstadoDeCuenta({ params }: { params: Params }) {
       <Tarjeta className="overflow-hidden">
         <TituloTarjeta titulo="Cargos del ciclo">
           {beca && (
-            <span className="rounded-full bg-violet-500/10 px-2 py-0.5 text-xs font-medium text-violet-700 dark:text-violet-300">
+            <span className="rounded-full bg-primary/[0.07] px-2 py-0.5 text-xs font-medium text-primary">
               Beca {describirBeca(beca)} aplicada
             </span>
           )}

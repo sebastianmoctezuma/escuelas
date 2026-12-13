@@ -1,6 +1,6 @@
 "use client"
 
-import { ChevronsUpDownIcon, LogOutIcon } from "lucide-react"
+import { ChevronsUpDownIcon, LogOutIcon } from "@/components/iconos"
 import {
   DropdownMenu,
   DropdownMenuContent,

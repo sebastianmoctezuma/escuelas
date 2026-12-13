@@ -1,6 +1,6 @@
 "use client"
 
-import { CheckIcon } from "lucide-react"
+import { CheckIcon } from "@/components/iconos"
 import { RegistrarPago } from "./registrar-pago"
 import { dinero } from "@/lib/formato"
 import { cn } from "@/lib/utils"

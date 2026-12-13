@@ -1,6 +1,7 @@
 "use server"
 
 import { redirect } from "next/navigation"
+import { revalidatePath } from "next/cache"
 import { createClient } from "@/lib/supabase/server"
 import { RUTA_INICIO } from "@/config/app"
 import { loginSchema, recuperarSchema, restablecerSchema, rutaSegura } from "@/lib/validaciones/auth"
@@ -46,6 +47,8 @@ export async function iniciarSesion(_prev: EstadoForm, formData: FormData): Prom
   })
   if (error) return { error: mensajeAuth(error.code, error.status), valores: { correo: datos.correo }, id: crypto.randomUUID() }
 
+  // Limpia el caché del navegador: si antes hubo otra sesión en este equipo, no se ve nada suyo.
+  revalidatePath("/", "layout")
   redirect(rutaSegura(formData.get("next"), RUTA_INICIO))
 }
 
@@ -85,5 +88,6 @@ export async function restablecerContrasena(_prev: EstadoForm, formData: FormDat
 export async function cerrarSesion() {
   const supabase = await createClient()
   await supabase.auth.signOut()
+  revalidatePath("/", "layout")
   redirect("/login")
 }

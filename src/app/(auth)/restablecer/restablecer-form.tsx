@@ -1,7 +1,7 @@
 "use client"
 
 import { useActionState, useState } from "react"
-import { CheckIcon } from "lucide-react"
+import { CheckIcon } from "@/components/iconos"
 import { restablecerContrasena, type EstadoForm } from "../actions"
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { PasswordInput } from "@/components/auth/password-input"

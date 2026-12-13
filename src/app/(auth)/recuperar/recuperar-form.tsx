@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { useActionState } from "react"
-import { ChevronLeftIcon, MailCheckIcon } from "lucide-react"
+import { ChevronLeftIcon, MailCheckIcon } from "@/components/iconos"
 import { solicitarRecuperacion, type EstadoForm } from "../actions"
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"

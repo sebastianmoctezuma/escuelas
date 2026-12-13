@@ -1,9 +1,10 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { Suspense } from "react"
-import { ChevronRightIcon } from "lucide-react"
+import { ChevronRightIcon } from "@/components/iconos"
 import { getContexto } from "@/lib/contexto"
-import { describirBeca, nivelesPorEscuela, textoBusqueda } from "@/lib/consultas"
+import { datosAlumnos, datosCabeceraAlumnos } from "@/lib/datos"
+import { describirBeca, textoBusqueda } from "@/lib/consultas"
 import { dinero } from "@/lib/formato"
 import { Encabezado } from "@/components/panel/encabezado"
 import { Filtros } from "@/components/panel/filtros"
@@ -34,15 +35,11 @@ export default function AlumnosPage({ searchParams }: { searchParams: Params }) 
 }
 
 async function Cabecera() {
-  const ctx = await getContexto()
-  const [niveles, { count }] = await Promise.all([
-    nivelesPorEscuela(ctx, ctx.escribibles.map((e) => e.id)),
-    ctx.supabase.from("alumnos").select("id", { count: "exact", head: true }).in("escuela_id", ctx.ids).eq("activo", true),
-  ])
+  const { total, niveles, ctx } = await datosCabeceraAlumnos()
   return (
-    <Encabezado titulo="Alumnos" descripcion={`${count ?? 0} inscritos · ${ctx.actual?.nombre ?? "Todas las escuelas"}`}>
+    <Encabezado href="/alumnos" titulo="Alumnos" descripcion={`${total} inscritos · ${ctx.actual?.nombre ?? "Todas las escuelas"}`}>
       {ctx.escribibles.length > 0 && (
-        <NuevoAlumno escuelas={ctx.escribibles.map((e) => ({ id: e.id, nombre: e.nombre, niveles: niveles.get(e.id) ?? [] }))} />
+        <NuevoAlumno escuelas={ctx.escribibles.map((e) => ({ id: e.id, nombre: e.nombre, niveles: niveles[e.id] ?? [] }))} />
       )}
     </Encabezado>
   )
@@ -52,23 +49,8 @@ async function Lista({ searchParams }: { searchParams: Params }) {
   const [{ q, nivel }, ctx] = await Promise.all([searchParams, getContexto()])
   const texto = textoBusqueda(q)
 
-  let consulta = ctx.supabase
-    .from("v_saldos_alumno")
-    .select("alumno_id, escuela_id, nombre, apellidos, nivel, grado, grupo, tutor_nombre, vencido, cargos_vencidos")
-    .in("escuela_id", ctx.ids)
-    .eq("activo", true)
-    .order("apellidos")
-    .order("nombre")
-    .limit(300)
-  if (texto) consulta = consulta.or(`nombre.ilike.%${texto}%,apellidos.ilike.%${texto}%,tutor_nombre.ilike.%${texto}%`)
-  if (nivel) consulta = consulta.eq("nivel", nivel)
-  const { data: alumnos } = await consulta
-
-  const ids = (alumnos ?? []).map((a) => a.alumno_id!)
-  const { data: becas } = ids.length
-    ? await ctx.supabase.from("becas").select("alumno_id, tipo, valor").in("alumno_id", ids)
-    : { data: [] }
-  const becaDe = new Map((becas ?? []).map((b) => [b.alumno_id, b]))
+  const { lista: alumnos, becas } = await datosAlumnos(texto, nivel ?? "")
+  const becaDe = new Map(becas.map((b) => [b.alumno_id, b]))
 
   if (!alumnos?.length) {
     return (
@@ -106,7 +88,7 @@ async function Lista({ searchParams }: { searchParams: Params }) {
                   </p>
                 </div>
                 {beca && (
-                  <span className="hidden rounded-full bg-violet-500/10 px-2 py-0.5 text-xs font-medium text-violet-700 sm:inline dark:text-violet-300">
+                  <span className="hidden rounded-full bg-primary/[0.07] px-2 py-0.5 text-xs font-medium text-primary sm:inline">
                     Beca {describirBeca(beca)}
                   </span>
                 )}
