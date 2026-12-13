@@ -32,11 +32,11 @@ export function SelectorEscuela({ escuelas, actualId }: { escuelas: EscuelaDelUs
 
   const contenido = (
     <>
-      <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground">
+      <span className="grid size-8 shrink-0 place-items-center rounded-[10px] bg-white text-primary shadow-[0_1px_2px_rgb(0_0_0/0.2)]">
         {pendiente ? <Loader2Icon className="size-4 animate-spin" /> : <SchoolIcon className="size-4" />}
       </span>
       <span className="grid flex-1 text-left leading-tight">
-        <span className="truncate text-sm font-semibold">{actual?.nombre ?? "Todas las escuelas"}</span>
+        <span className="truncate text-sm font-semibold text-white">{actual?.nombre ?? "Todas las escuelas"}</span>
         <span className="truncate text-xs text-sidebar-foreground/60">
           {actual ? ROLES[actual.rol] : `${escuelas.length} escuelas`}
         </span>

@@ -29,16 +29,17 @@ export const COLOR_MODULO: Record<ColorModulo, string> = {
   gris: "var(--primary)",
 }
 
-export type Modulo = { titulo: string; href: string; icono: Icon; color: ColorModulo }
+// grupo: el menú pone una línea fina entre grupos (como Vercel / el backoffice de Yaqui).
+export type Modulo = { titulo: string; href: string; icono: Icon; color: ColorModulo; grupo: "cobranza" | "alumnos" | "operacion" }
 
 export const NAVEGACION: Modulo[] = [
-  { titulo: "Resumen", href: "/inicio", icono: SquaresFourIcon, color: "marca" },
-  { titulo: "Alumnos", href: "/alumnos", icono: GraduationCapIcon, color: "indigo" },
-  { titulo: "Colegiaturas", href: "/colegiaturas", icono: MoneyIcon, color: "verde" },
-  { titulo: "Adeudos", href: "/adeudos", icono: WarningIcon, color: "rojo" },
-  { titulo: "Becas", href: "/becas", icono: PercentIcon, color: "morado" },
-  { titulo: "Uniformes", href: "/uniformes", icono: TShirtIcon, color: "turquesa" },
-  { titulo: "Gastos", href: "/gastos", icono: ReceiptIcon, color: "naranja" },
+  { titulo: "Resumen", href: "/inicio", icono: SquaresFourIcon, color: "marca", grupo: "cobranza" },
+  { titulo: "Colegiaturas", href: "/colegiaturas", icono: MoneyIcon, color: "verde", grupo: "cobranza" },
+  { titulo: "Adeudos", href: "/adeudos", icono: WarningIcon, color: "rojo", grupo: "cobranza" },
+  { titulo: "Alumnos", href: "/alumnos", icono: GraduationCapIcon, color: "indigo", grupo: "alumnos" },
+  { titulo: "Becas", href: "/becas", icono: PercentIcon, color: "morado", grupo: "alumnos" },
+  { titulo: "Uniformes", href: "/uniformes", icono: TShirtIcon, color: "turquesa", grupo: "operacion" },
+  { titulo: "Gastos", href: "/gastos", icono: ReceiptIcon, color: "naranja", grupo: "operacion" },
 ]
 
 export const modulo = (href: string) => NAVEGACION.find((m) => m.href === href)!

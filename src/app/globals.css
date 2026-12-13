@@ -73,14 +73,15 @@
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
   --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  /* Panel izquierdo: azul tinta, flotando sobre el lienzo gris. */
+  --sidebar: oklch(0.31 0.085 258);
+  --sidebar-foreground: oklch(1 0 0 / 0.78);
+  --sidebar-primary: oklch(1 0 0);
+  --sidebar-primary-foreground: oklch(0.31 0.085 258);
+  --sidebar-accent: oklch(1 0 0 / 0.1);
+  --sidebar-accent-foreground: oklch(1 0 0);
+  --sidebar-border: oklch(1 0 0 / 0.1);
+  --sidebar-ring: oklch(1 0 0 / 0.55);
 }
 
 .dark {
@@ -190,4 +191,29 @@
   }
   .negar { animation: none; }
   * { scroll-behavior: auto !important; }
+}
+
+/* ── Menú lateral (como el backoffice de Yaqui) ──────────────────────────────
+   Hover: tinte blanco tenue y el ícono hace pop; el nombre no cambia de tamaño.
+   Solo con mouse real: en táctil el hover se queda "pegado". */
+.nav-icono {
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .nav-inactivo:hover {
+    background: rgb(255 255 255 / 0.1);
+    color: #fff;
+  }
+  .nav-inactivo:hover .nav-icono {
+    transform: scale(1.2);
+  }
+}
+.nav-enlace:active .nav-icono {
+  transform: scale(0.92);
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-icono {
+    transition: none;
+    transform: none !important;
+  }
 }

@@ -21,8 +21,8 @@ import { Separator } from "@/components/ui/separator"
 // usuario (escuelas, nombre) llega en streaming dentro de Suspense.
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
-    <SidebarProvider>
-      <Sidebar variant="inset" collapsible="icon">
+    <SidebarProvider className="bg-[#f4f5f7] dark:bg-background">
+      <Sidebar variant="floating" collapsible="icon">
         <SidebarHeader>
           <Suspense fallback={<SidebarMenuSkeleton showIcon className="h-12" />}>
             <Selector />
@@ -38,9 +38,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         </SidebarFooter>
         <SidebarRail />
       </Sidebar>
-      <SidebarInset className="min-w-0 bg-[#f4f5f7] dark:bg-background">
+      <SidebarInset className="min-w-0 bg-transparent">
         {/* Barra superior translúcida: el contenido se desliza por debajo. */}
-        <header className="sticky top-0 z-20 flex h-12 shrink-0 items-center gap-2 rounded-t-xl border-b border-black/[0.05] bg-[#f4f5f7]/75 px-3 dark:bg-background/75 backdrop-blur-xl backdrop-saturate-150 sm:px-4">
+        <header className="sticky top-0 z-20 flex h-12 shrink-0 items-center gap-2 border-b border-black/[0.05] bg-[#f4f5f7]/75 px-3 dark:bg-background/75 backdrop-blur-xl backdrop-saturate-150 sm:px-4">
           <SidebarTrigger className="-ml-1" />
           <Separator orientation="vertical" className="mr-1 data-[orientation=vertical]:h-4" />
           <Logo className="text-sm md:hidden" />

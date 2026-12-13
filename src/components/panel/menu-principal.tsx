@@ -1,15 +1,19 @@
 "use client"
 
 import Link, { useLinkStatus } from "next/link"
-import { Suspense, useState } from "react"
+import { Fragment, Suspense, useState } from "react"
 import { usePathname } from "next/navigation"
-import { SidebarGroup, SidebarGroupContent, SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from "@/components/ui/sidebar"
+import { SidebarGroup, SidebarGroupContent, SidebarMenu, SidebarMenuItem, useSidebar } from "@/components/ui/sidebar"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { NAVEGACION } from "./navegacion"
-import { IconoChip } from "./icono"
 import { cn } from "@/lib/utils"
 
-// usePathname en rutas dinámicas (/alumnos/[id]) necesita Suspense con Cache
-// Components. Mientras llega, se ve el mismo menú sin la sección activa marcada.
+// Menú del panel azul, con el mismo comportamiento que el backoffice de Yaqui:
+//  - Activo: pastilla blanca plana (texto azul). Estable al pasar el mouse: ya estás ahí.
+//  - Hover: tinte blanco tenue y el ícono hace "pop" (escala 1.2); el texto no cambia.
+//  - Al tocar, la pastilla se mueve ahí al instante, aunque la página tarde.
+//  - Línea fina entre grupos (cobranza · alumnos · operación).
+// usePathname en rutas dinámicas necesita Suspense con Cache Components.
 export function MenuPrincipal() {
   return (
     <Suspense fallback={<Menu ruta="" />}>
@@ -23,49 +27,59 @@ function MenuConRuta() {
 }
 
 function Menu({ ruta }: { ruta: string }) {
-  const { setOpenMobile } = useSidebar()
-  // Respuesta en el instante del clic (no al terminar de navegar): la sección se marca
-  // como activa de inmediato. Se descarta en cuanto la ruta real cambia.
+  const { setOpenMobile, state, isMobile } = useSidebar()
+  const compacto = state === "collapsed" && !isMobile
   const [destino, setDestino] = useState<{ href: string; desde: string } | null>(null)
   const actual = destino && destino.desde === ruta ? destino.href : ruta
 
   return (
-    <SidebarGroup>
+    <SidebarGroup className="px-2.5 py-1">
       <SidebarGroupContent>
         <SidebarMenu className="gap-0.5">
-          {NAVEGACION.map(({ titulo, href, icono, color }) => {
+          {NAVEGACION.map(({ titulo, href, icono: Icono, grupo }, i) => {
             const activo = actual === href || actual.startsWith(`${href}/`)
+            const otroGrupo = i > 0 && grupo !== NAVEGACION[i - 1].grupo
+            const enlace = (
+              <Link
+                href={href}
+                aria-current={activo ? "page" : undefined}
+                onClick={(e) => {
+                  // Cmd/Ctrl + clic abre otra pestaña: la pastilla no se mueve.
+                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return
+                  if (ruta !== href) setDestino({ href, desde: ruta })
+                  setOpenMobile(false)
+                }}
+                className={cn(
+                  "nav-enlace relative flex h-10 items-center gap-3 rounded-xl px-3 text-[14px] font-semibold whitespace-nowrap outline-none",
+                  "transition-[background-color,color,box-shadow] duration-150",
+                  "focus-visible:ring-2 focus-visible:ring-sidebar-ring",
+                  activo
+                    ? "bg-white text-primary shadow-[0_1px_2px_rgb(0_0_0/0.18),inset_0_0_0_1px_rgb(0_0_0/0.04)]"
+                    : "nav-inactivo text-sidebar-foreground",
+                  compacto && "w-10 justify-center px-0"
+                )}
+              >
+                <span className="nav-icono grid size-5 shrink-0 place-items-center">
+                  <Icono size={19} weight="fill" />
+                </span>
+                {!compacto && <span className="flex-1 truncate">{titulo}</span>}
+                <Pendiente activo={activo} compacto={compacto} />
+              </Link>
+            )
             return (
-              <SidebarMenuItem key={href}>
-                <SidebarMenuButton
-                  isActive={activo}
-                  tooltip={titulo}
-                  render={
-                    <Link
-                      href={href}
-                      onClick={() => {
-                        if (ruta !== href) setDestino({ href, desde: ruta })
-                        setOpenMobile(false)
-                      }}
-                    />
-                  }
-                  className={cn(
-                    "h-10 gap-3 rounded-xl px-2 text-[14px] transition-[background-color,box-shadow,color] duration-150",
-                    "data-active:bg-white dark:data-active:bg-sidebar-accent data-active:font-semibold data-active:text-foreground data-active:shadow-[0_1px_2px_rgb(0_0_0/0.06),0_0_0_1px_rgb(0_0_0/0.04)]",
-                    "group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:p-2!"
-                  )}
-                >
-                  {activo ? (
-                    <IconoChip icono={icono} color={color} tamano="xs" />
+              <Fragment key={href}>
+                {otroGrupo && <li aria-hidden className="mx-3 my-1.5 h-px bg-sidebar-border" />}
+                <SidebarMenuItem>
+                  {compacto ? (
+                    <Tooltip>
+                      <TooltipTrigger render={enlace} />
+                      <TooltipContent side="right">{titulo}</TooltipContent>
+                    </Tooltip>
                   ) : (
-                    <span className="grid size-6 shrink-0 place-items-center text-sidebar-foreground/55">
-                      <Glifo icono={icono} />
-                    </span>
+                    enlace
                   )}
-                  <span className="flex-1 truncate">{titulo}</span>
-                  <Pendiente />
-                </SidebarMenuButton>
-              </SidebarMenuItem>
+                </SidebarMenuItem>
+              </Fragment>
             )
           })}
         </SidebarMenu>
@@ -74,18 +88,16 @@ function Menu({ ruta }: { ruta: string }) {
   )
 }
 
-function Glifo({ icono: I }: { icono: (typeof NAVEGACION)[number]["icono"] }) {
-  return <I size={18} weight="fill" />
-}
-
-// Indicador discreto mientras la página destino carga (solo si tarda).
-function Pendiente() {
+// Punto discreto mientras la página destino carga (solo si tarda más de 100 ms).
+function Pendiente({ activo, compacto }: { activo: boolean; compacto: boolean }) {
   const { pending } = useLinkStatus()
   return (
     <span
       aria-hidden
       className={cn(
-        "size-1.5 rounded-full bg-primary transition-opacity duration-200 group-data-[collapsible=icon]:hidden",
+        "size-1.5 rounded-full transition-opacity duration-200",
+        activo ? "bg-primary" : "bg-white",
+        compacto && "absolute top-1.5 right-1.5",
         pending ? "animate-pulse opacity-100 delay-100" : "opacity-0"
       )}
     />

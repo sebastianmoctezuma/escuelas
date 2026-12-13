@@ -30,7 +30,8 @@ const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7
 const SIDEBAR_WIDTH = "16rem"
 const SIDEBAR_WIDTH_MOBILE = "18rem"
 const SIDEBAR_WIDTH_ICON = "3rem"
-const SIDEBAR_KEYBOARD_SHORTCUT = "b"
+// ⇧⌘S / Ctrl+Shift+S, igual que en el backoffice de Yaqui.
+const SIDEBAR_KEYBOARD_SHORTCUT = "s"
 
 type SidebarContextProps = {
   state: "expanded" | "collapsed"
@@ -97,7 +98,8 @@ function SidebarProvider({
   React.useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (
-        event.key === SIDEBAR_KEYBOARD_SHORTCUT &&
+        event.key.toLowerCase() === SIDEBAR_KEYBOARD_SHORTCUT &&
+        event.shiftKey &&
         (event.metaKey || event.ctrlKey)
       ) {
         event.preventDefault()
@@ -242,7 +244,7 @@ function Sidebar({
         <div
           data-sidebar="sidebar"
           data-slot="sidebar-inner"
-          className="flex size-full flex-col bg-sidebar group-data-[variant=floating]:rounded-lg group-data-[variant=floating]:shadow-sm group-data-[variant=floating]:ring-1 group-data-[variant=floating]:ring-sidebar-border"
+          className="flex size-full flex-col bg-sidebar group-data-[variant=floating]:rounded-[20px] group-data-[variant=floating]:shadow-[0_1px_2px_rgb(0_0_0/0.12),0_16px_40px_-12px_oklch(0.31_0.085_258/0.55)] group-data-[variant=floating]:ring-1 group-data-[variant=floating]:ring-black/5"
         >
           {children}
         </div>
