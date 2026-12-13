@@ -117,7 +117,7 @@ async function Resumen() {
               <div className="grid grid-cols-3 gap-2">
                 <Acceso href="/colegiaturas" icono={MoneyIcon} color="verde" texto="Cobrar" />
                 <Acceso href="/alumnos" icono={GraduationCapIcon} color="indigo" texto="Inscribir" />
-                <Acceso href="/gastos" icono={ReceiptIcon} color="naranja" texto="Gasto" />
+                <Acceso href="/gastos" icono={ReceiptIcon} color="marca" texto="Gasto" />
               </div>
             </Tarjeta>
 

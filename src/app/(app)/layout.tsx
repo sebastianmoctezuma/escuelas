@@ -22,7 +22,13 @@ import { Separator } from "@/components/ui/separator"
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <SidebarProvider className="bg-[#f4f5f7] dark:bg-background">
-      <Sidebar variant="floating" collapsible="icon">
+      {/* Panel azul de altura completa, pegado al borde; la sombra hacia la derecha lo
+          deja por encima del contenido sin despegarlo. */}
+      <Sidebar
+        variant="sidebar"
+        collapsible="icon"
+        className="border-r-0 shadow-[1px_0_0_rgb(0_0_0/0.08),8px_0_28px_-12px_oklch(0.31_0.085_258/0.45)]"
+      >
         <SidebarHeader>
           <Suspense fallback={<SidebarMenuSkeleton showIcon className="h-12" />}>
             <Selector />

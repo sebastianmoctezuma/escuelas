@@ -10,23 +10,28 @@ import {
 import type { Icon } from "@phosphor-icons/react"
 
 // ── Jerarquía de color (sobria) ─────────────────────────────────────────────
-// 1. Marca (azul tinta): íconos (glifo blanco sólido sobre azul), acciones principales
-//    y lo seleccionado. Es el único color "de identidad".
+// 1. Íconos (glifo blanco sólido) en solo tres tonos, cada uno con significado:
+//      azul de marca → neutro o positivo (cobranza, balance, alumnos)
+//      rojo          → fuga que pide acción (vencido, adeudos)
+//      gris pizarra  → salida normal de operación (gastos)
 // 2. Estado: verde pagado, azul parcial, gris pendiente, rojo vencido. Solo para
 //    estados de cobro y tendencias; nunca decorativo.
 // 3. Texto: negro para datos, gris para contexto.
 export type ColorModulo = "marca" | "indigo" | "verde" | "rojo" | "morado" | "turquesa" | "naranja" | "gris"
 
-// Todas las claves apuntan a la marca a propósito: un solo color en los íconos.
+// Las claves de identidad (indigo, verde…) apuntan a la marca a propósito.
+// Solo "rojo" (fuga) y "naranja"/"gris" (salida normal) cambian de tono.
+const FUGA = "oklch(0.58 0.2 25)"
+const SALIDA = "oklch(0.52 0.025 255)"
 export const COLOR_MODULO: Record<ColorModulo, string> = {
   marca: "var(--primary)",
   indigo: "var(--primary)",
   verde: "var(--primary)",
-  rojo: "var(--primary)",
   morado: "var(--primary)",
   turquesa: "var(--primary)",
-  naranja: "var(--primary)",
-  gris: "var(--primary)",
+  rojo: FUGA,
+  naranja: SALIDA,
+  gris: SALIDA,
 }
 
 // grupo: el menú pone una línea fina entre grupos (como Vercel / el backoffice de Yaqui).
