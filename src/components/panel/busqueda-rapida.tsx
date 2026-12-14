@@ -135,12 +135,12 @@ export function BusquedaRapida({ escuelas, actualId }: { escuelas: { id: string;
         type="button"
         onClick={() => setAbierto(true)}
         aria-keyshortcuts="Meta+K Control+K"
-        className="flex h-9 items-center gap-2 rounded-xl bg-black/[0.045] pr-2 pl-3 text-sm text-muted-foreground transition-colors hover:bg-black/[0.07] hover:text-foreground sm:w-64"
+        className="flex h-9 items-center gap-2 rounded-xl bg-black/[0.045] px-2.5 text-sm whitespace-nowrap text-muted-foreground transition-colors hover:bg-black/[0.07] hover:text-foreground sm:w-56 sm:pr-1.5 sm:pl-3"
       >
         <MagnifyingGlassIcon weight="bold" className="size-4" aria-hidden />
-        <span className="hidden flex-1 text-left sm:inline">Buscar alumno o sección…</span>
+        <span className="hidden flex-1 truncate text-left sm:inline">Buscar…</span>
         <span className="sr-only sm:hidden">Buscar</span>
-        <kbd className="hidden h-5 items-center rounded border border-black/10 bg-background px-1.5 font-sans text-xs sm:flex">⌘K</kbd>
+        <kbd className="hidden h-6 shrink-0 items-center rounded-md border border-black/10 bg-background px-1.5 font-sans text-xs text-muted-foreground sm:flex">⌘K</kbd>
       </button>
 
       <Dialog

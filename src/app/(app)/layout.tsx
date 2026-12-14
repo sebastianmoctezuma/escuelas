@@ -14,9 +14,8 @@ import {
   SidebarMenuSkeleton,
   SidebarProvider,
   SidebarRail,
-  SidebarTrigger,
 } from "@/components/ui/sidebar"
-import { Separator } from "@/components/ui/separator"
+import { BotonMenu } from "@/components/panel/boton-menu"
 
 // Cascarón del panel. Lo estático (menú, barra) se prerenderiza; lo que depende del
 // usuario (escuelas, nombre) llega en streaming dentro de Suspense.
@@ -47,14 +46,18 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       </Sidebar>
       <SidebarInset className="min-w-0 bg-transparent">
         {/* Barra superior translúcida: el contenido se desliza por debajo. */}
-        <header className="sticky top-0 z-20 flex h-12 shrink-0 items-center gap-2 border-b border-black/[0.05] bg-[#f4f5f7]/75 px-3 dark:bg-background/75 backdrop-blur-xl backdrop-saturate-150 sm:px-4">
-          <SidebarTrigger className="-ml-1" />
-          <Separator orientation="vertical" className="mr-1 data-[orientation=vertical]:h-4" />
-          <Migas />
-          <div className="ml-auto">
-            <Suspense fallback={<div className="h-9 w-9 rounded-xl bg-black/[0.045] sm:w-64" />}>
-              <Buscador />
-            </Suspense>
+        {/* Barra superior translúcida, alineada con el contenido (mismo ancho y margen). */}
+        <header className="sticky top-0 z-20 shrink-0 border-b border-black/[0.05] bg-[#f4f5f7]/80 backdrop-blur-xl backdrop-saturate-150 dark:bg-background/80">
+          <div className="mx-auto flex h-14 w-full max-w-7xl items-center gap-2 px-4 sm:px-8">
+            <div className="-ml-2 flex min-w-0 items-center gap-1.5">
+              <BotonMenu />
+              <Migas />
+            </div>
+            <div className="ml-auto shrink-0">
+              <Suspense fallback={<div className="h-9 w-9 rounded-xl bg-black/[0.045] sm:w-56" />}>
+                <Buscador />
+              </Suspense>
+            </div>
           </div>
         </header>
         <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-8 sm:py-8">{children}</div>
