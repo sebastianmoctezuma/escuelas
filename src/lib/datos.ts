@@ -3,6 +3,7 @@ import { cacheLife, cacheTag } from "next/cache"
 import { supabaseServicio } from "@/lib/supabase/admin"
 import { getContexto, tagEscuela } from "@/lib/contexto"
 import { hoyMx } from "@/lib/formato"
+import { terminos } from "@/lib/consultas"
 
 // ════════════════════════════════════════════════════════════════════════════
 // Capa de datos del panel, con caché del servidor.
@@ -112,7 +113,8 @@ async function alumnos(ids: string[], q: string, nivel: string, hoy: string) {
     .order("apellidos")
     .order("nombre")
     .limit(300)
-  if (q) consulta = consulta.or(`nombre.ilike.%${q}%,apellidos.ilike.%${q}%,tutor_nombre.ilike.%${q}%`)
+  // Cada palabra debe aparecer (columna normalizada con índice de trigramas).
+  for (const t of terminos(q)) consulta = consulta.ilike("busqueda", `%${t}%`)
   if (nivel) consulta = consulta.eq("nivel", nivel)
   const { data: lista } = await consulta
   const alumnoIds = (lista ?? []).map((a) => a.alumno_id!)
@@ -185,7 +187,8 @@ async function colegiaturas(ids: string[], q: string, nivel: string, hoy: string
     .eq("activo", true)
     .order("apellidos")
     .limit(300)
-  if (q) consulta = consulta.or(`nombre.ilike.%${q}%,apellidos.ilike.%${q}%`)
+  // Cada palabra debe aparecer (columna normalizada con índice de trigramas).
+  for (const t of terminos(q)) consulta = consulta.ilike("busqueda", `%${t}%`)
   if (nivel) consulta = consulta.eq("nivel", nivel)
   const { data: lista } = await consulta
   if (!lista?.length) return { alumnos: [], cargos: [] }
@@ -215,7 +218,8 @@ async function adeudos(ids: string[], q: string, nivel: string, hoy: string) {
     .gt("vencido", 0)
     .order("vencido", { ascending: false })
     .limit(300)
-  if (q) consulta = consulta.or(`nombre.ilike.%${q}%,apellidos.ilike.%${q}%,tutor_nombre.ilike.%${q}%`)
+  // Cada palabra debe aparecer (columna normalizada con índice de trigramas).
+  for (const t of terminos(q)) consulta = consulta.ilike("busqueda", `%${t}%`)
   if (nivel) consulta = consulta.eq("nivel", nivel)
   const { data } = await consulta
   return data ?? []

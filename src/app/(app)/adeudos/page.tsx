@@ -6,7 +6,8 @@ import { datosAdeudos } from "@/lib/datos"
 import { textoBusqueda } from "@/lib/consultas"
 import { dinero, fecha, hoyMx } from "@/lib/formato"
 import { Encabezado } from "@/components/panel/encabezado"
-import { Filtros } from "@/components/panel/filtros"
+import { Busqueda, Filtros, Resultados } from "@/components/panel/filtros"
+import { ConteoBusqueda, Resaltar } from "@/components/panel/resaltar"
 import { Indicador, Tarjeta, Vacio } from "@/components/panel/tarjetas"
 import { CopiarAviso } from "@/components/panel/copiar-aviso"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -20,12 +21,18 @@ export default function AdeudosPage({ searchParams }: { searchParams: Params }) 
   return (
     <div className="flex flex-col gap-6">
       <Encabezado href="/adeudos" titulo="Adeudos" descripcion="Alumnos con pagos vencidos, del mayor al menor." />
-      <Suspense fallback={<Skeleton className="h-9 w-80 rounded-xl" />}>
-        <Filtros placeholder="Buscar alumno o tutor" selects={[{ nombre: "nivel", etiqueta: "Todos los niveles", opciones: NIVELES }]} />
-      </Suspense>
-      <Suspense fallback={<Skeleton className="h-[480px] w-full rounded-2xl" />}>
-        <Lista searchParams={searchParams} />
-      </Suspense>
+      <Busqueda>
+        <Suspense fallback={<Skeleton className="h-10 w-96 rounded-xl" />}>
+          <Filtros placeholder="Buscar por alumno, tutor, grado o grupo" selects={[{ nombre: "nivel", etiqueta: "Todos los niveles", opciones: NIVELES }]} />
+        </Suspense>
+        <Resultados>
+          <div className="flex flex-col gap-6">
+            <Suspense fallback={<Skeleton className="h-[480px] w-full rounded-2xl" />}>
+              <Lista searchParams={searchParams} />
+            </Suspense>
+          </div>
+        </Resultados>
+      </Busqueda>
     </div>
   )
 }
@@ -67,6 +74,7 @@ async function Lista({ searchParams }: { searchParams: Params }) {
         </Tarjeta>
       </div>
 
+      <ConteoBusqueda total={lista.length} q={q} nivel={nivel} ruta="/adeudos" />
       {lista.length === 0 ? (
         <Tarjeta>
           <Vacio titulo={texto || nivel ? "Sin resultados" : "Nadie debe"}>
@@ -82,7 +90,7 @@ async function Lista({ searchParams }: { searchParams: Params }) {
                 <li key={d.alumno_id} className="flex flex-col gap-3 px-5 py-3.5 sm:flex-row sm:items-center">
                   <Link href={`/alumnos/${d.alumno_id}`} className="min-w-0 flex-1 hover:underline">
                     <p className="truncate text-sm font-medium">
-                      {d.nombre} {d.apellidos}
+                      <Resaltar texto={`${d.nombre} ${d.apellidos}`} q={q} />
                     </p>
                     <p className="truncate text-xs text-muted-foreground">
                       {d.grado} {d.nivel}

@@ -7,7 +7,8 @@ import { datosAlumnos, datosCabeceraAlumnos } from "@/lib/datos"
 import { describirBeca, textoBusqueda } from "@/lib/consultas"
 import { dinero } from "@/lib/formato"
 import { Encabezado } from "@/components/panel/encabezado"
-import { Filtros } from "@/components/panel/filtros"
+import { Busqueda, Filtros, Resultados } from "@/components/panel/filtros"
+import { ConteoBusqueda, Resaltar } from "@/components/panel/resaltar"
 import { NuevoAlumno } from "@/components/panel/nuevo-alumno"
 import { Tarjeta, Vacio } from "@/components/panel/tarjetas"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -24,12 +25,16 @@ export default function AlumnosPage({ searchParams }: { searchParams: Params }) 
       <Suspense fallback={<Skeleton className="h-14 w-full rounded-2xl" />}>
         <Cabecera />
       </Suspense>
-      <Suspense fallback={<Skeleton className="h-9 w-80 rounded-xl" />}>
-        <Filtros placeholder="Buscar alumno o tutor" selects={[{ nombre: "nivel", etiqueta: "Todos los niveles", opciones: NIVELES }]} />
-      </Suspense>
-      <Suspense fallback={<Skeleton className="h-96 w-full rounded-2xl" />}>
-        <Lista searchParams={searchParams} />
-      </Suspense>
+      <Busqueda>
+        <Suspense fallback={<Skeleton className="h-10 w-96 rounded-xl" />}>
+          <Filtros placeholder="Buscar por alumno, tutor, grado o grupo" selects={[{ nombre: "nivel", etiqueta: "Todos los niveles", opciones: NIVELES }]} />
+        </Suspense>
+        <Resultados>
+          <Suspense fallback={<Skeleton className="h-96 w-full rounded-2xl" />}>
+            <Lista searchParams={searchParams} />
+          </Suspense>
+        </Resultados>
+      </Busqueda>
     </div>
   )
 }
@@ -63,6 +68,8 @@ async function Lista({ searchParams }: { searchParams: Params }) {
   }
 
   return (
+    <div className="flex flex-col gap-3">
+    <ConteoBusqueda total={alumnos.length} q={q} nivel={nivel} ruta="/alumnos" />
     <Tarjeta className="overflow-hidden">
       <ul className="divide-y divide-black/[0.05]">
         {alumnos.map((a) => {
@@ -79,7 +86,7 @@ async function Lista({ searchParams }: { searchParams: Params }) {
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium">
-                    {a.nombre} {a.apellidos}
+                    <Resaltar texto={`${a.nombre} ${a.apellidos}`} q={q} />
                   </p>
                   <p className="truncate text-xs text-muted-foreground">
                     {a.grado} {a.nivel}
@@ -111,5 +118,6 @@ async function Lista({ searchParams }: { searchParams: Params }) {
         })}
       </ul>
     </Tarjeta>
+    </div>
   )
 }

@@ -38,6 +38,7 @@ export type Database = {
         Row: {
           activo: boolean
           apellidos: string
+          busqueda: string | null
           created_at: string
           escuela_id: string
           grado: string
@@ -52,6 +53,7 @@ export type Database = {
         Insert: {
           activo?: boolean
           apellidos: string
+          busqueda?: string | null
           created_at?: string
           escuela_id: string
           grado: string
@@ -66,6 +68,7 @@ export type Database = {
         Update: {
           activo?: boolean
           apellidos?: string
+          busqueda?: string | null
           created_at?: string
           escuela_id?: string
           grado?: string
@@ -613,6 +616,7 @@ export type Database = {
           activo: boolean | null
           alumno_id: string | null
           apellidos: string | null
+          busqueda: string | null
           cargos_vencidos: number | null
           escuela_id: string | null
           grado: string | null
@@ -647,6 +651,7 @@ export type Database = {
         Args: { p_alumno: string; p_desde?: string }
         Returns: number
       }
+      normalizar: { Args: { t: string }; Returns: string }
       puede_escribir: { Args: { p_escuela: string }; Returns: boolean }
       resumen_escuelas: {
         Args: { p_escuelas: string[]; p_mes: string }

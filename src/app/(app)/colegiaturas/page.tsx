@@ -5,7 +5,8 @@ import { datosColegiaturas } from "@/lib/datos"
 import { textoBusqueda } from "@/lib/consultas"
 import { dinero, hoyMx, mes, mesCorto } from "@/lib/formato"
 import { Encabezado } from "@/components/panel/encabezado"
-import { Filtros } from "@/components/panel/filtros"
+import { Busqueda, Filtros, Resultados } from "@/components/panel/filtros"
+import { ConteoBusqueda, Resaltar } from "@/components/panel/resaltar"
 import { Tarjeta, Vacio } from "@/components/panel/tarjetas"
 import { CeldaColegiatura } from "@/components/panel/celda-colegiatura"
 import { EstadoPill } from "@/components/panel/estado"
@@ -20,9 +21,10 @@ export default function ColegiaturasPage({ searchParams }: { searchParams: Param
   return (
     <div className="flex flex-col gap-6">
       <Encabezado href="/colegiaturas" titulo="Colegiaturas" descripcion="Quién ya pagó cada mes. Toca un mes pendiente para registrar el pago." />
+      <Busqueda>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <Suspense fallback={<Skeleton className="h-9 w-80 rounded-xl" />}>
-          <Filtros placeholder="Buscar alumno" selects={[{ nombre: "nivel", etiqueta: "Todos los niveles", opciones: NIVELES }]} />
+        <Suspense fallback={<Skeleton className="h-10 w-96 rounded-xl" />}>
+          <Filtros placeholder="Buscar por alumno, tutor, grado o grupo" selects={[{ nombre: "nivel", etiqueta: "Todos los niveles", opciones: NIVELES }]} />
         </Suspense>
         <div className="flex flex-wrap items-center gap-2">
           <EstadoPill estado="pagado" />
@@ -31,9 +33,12 @@ export default function ColegiaturasPage({ searchParams }: { searchParams: Param
           <EstadoPill estado="vencido" />
         </div>
       </div>
-      <Suspense fallback={<Skeleton className="h-[480px] w-full rounded-2xl" />}>
-        <Cuadricula searchParams={searchParams} />
-      </Suspense>
+      <Resultados>
+        <Suspense fallback={<Skeleton className="h-[480px] w-full rounded-2xl" />}>
+          <Cuadricula searchParams={searchParams} />
+        </Suspense>
+      </Resultados>
+    </Busqueda>
     </div>
   )
 }
@@ -67,6 +72,8 @@ async function Cuadricula({ searchParams }: { searchParams: Params }) {
   })
 
   return (
+    <div className="flex flex-col gap-3">
+    <ConteoBusqueda total={alumnos.length} q={q} nivel={nivel} ruta="/colegiaturas" />
     <Tarjeta className="overflow-hidden">
       <div className="overflow-x-auto">
         <table className="w-full border-separate border-spacing-0 text-sm">
@@ -87,7 +94,9 @@ async function Cuadricula({ searchParams }: { searchParams: Params }) {
                 <tr key={a.id} className="group">
                   <td className="sticky left-0 z-10 border-b border-black/[0.04] bg-card px-5 py-2 group-hover:bg-muted/60">
                     <Link href={`/alumnos/${a.id}`} className="block max-w-[220px] hover:underline">
-                      <span className="block truncate font-medium">{nombre}</span>
+                      <span className="block truncate font-medium">
+                        <Resaltar texto={nombre} q={q} />
+                      </span>
                       <span className="block truncate text-xs text-muted-foreground">
                         {a.grado} {a.nivel}
                         {!ctx.actual && ` · ${ctx.nombreEscuela(a.escuela_id)}`}
@@ -140,5 +149,6 @@ async function Cuadricula({ searchParams }: { searchParams: Params }) {
         </span>
       </p>
     </Tarjeta>
+    </div>
   )
 }
