@@ -197,3 +197,42 @@ export async function ajustarExistencia(uniformeId: string, delta: number): Prom
   if (u) updateTag(tagEscuela(u.escuela_id))
   return listo("Inventario actualizado.")
 }
+
+// Fijar la existencia exacta (conteo físico, pedido que llegó): se escribe el número.
+export async function fijarExistencia(uniformeId: string, existencia: number): Promise<Resultado> {
+  if (!Number.isInteger(existencia) || existencia < 0 || existencia > 100_000) return { error: "Escribe una cantidad válida." }
+  const supabase = await createClient()
+  const { data, error } = await supabase
+    .from("uniformes")
+    .update({ existencia })
+    .eq("id", uniformeId)
+    .select("escuela_id")
+    .maybeSingle()
+  if (error) return { error: mensajeDb(error) }
+  if (!data) return { error: "No encontramos esa prenda o no tienes permiso." }
+  updateTag(tagEscuela(data.escuela_id))
+  return listo("Inventario actualizado.")
+}
+
+// Precio de una prenda en una escuela: aplica a todas sus tallas.
+const precioSchema = z.object({
+  escuela_id: uuid,
+  prenda: z.string().trim().min(1).max(60),
+  precio: z.coerce.number({ error: "Escribe un precio." }).min(0, "El precio no puede ser negativo.").max(1_000_000),
+})
+
+export async function actualizarPrecioPrenda(escuelaId: string, prenda: string, precio: number): Promise<Resultado> {
+  const parsed = precioSchema.safeParse({ escuela_id: escuelaId, prenda, precio })
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Precio inválido." }
+  const supabase = await createClient()
+  const { data, error } = await supabase
+    .from("uniformes")
+    .update({ precio: parsed.data.precio })
+    .eq("escuela_id", parsed.data.escuela_id)
+    .eq("prenda", parsed.data.prenda)
+    .select("id")
+  if (error) return { error: mensajeDb(error) }
+  if (!data?.length) return { error: "No tienes permiso para cambiar precios en esta escuela." }
+  updateTag(tagEscuela(parsed.data.escuela_id))
+  return listo(`Precio de ${parsed.data.prenda} actualizado.`)
+}
