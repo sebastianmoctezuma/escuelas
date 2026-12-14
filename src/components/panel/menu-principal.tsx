@@ -33,7 +33,7 @@ function Menu({ ruta }: { ruta: string }) {
   const actual = destino && destino.desde === ruta ? destino.href : ruta
 
   return (
-    <SidebarGroup className="px-2.5 py-1">
+    <SidebarGroup className="px-2.5 py-1 group-data-[collapsible=icon]:px-0">
       <SidebarGroupContent>
         <SidebarMenu className="gap-0.5">
           {NAVEGACION.map(({ titulo, href, icono: Icono, grupo }, i) => {
@@ -56,7 +56,7 @@ function Menu({ ruta }: { ruta: string }) {
                   activo
                     ? "bg-white text-primary shadow-[0_1px_2px_rgb(0_0_0/0.18),inset_0_0_0_1px_rgb(0_0_0/0.04)]"
                     : "nav-inactivo text-sidebar-foreground",
-                  compacto && "w-10 justify-center px-0"
+                  compacto && "mx-auto size-11 justify-center px-0"
                 )}
               >
                 <span className="nav-icono grid size-5 shrink-0 place-items-center">
@@ -68,7 +68,7 @@ function Menu({ ruta }: { ruta: string }) {
             )
             return (
               <Fragment key={href}>
-                {otroGrupo && <li aria-hidden className="mx-3 my-1.5 h-px bg-sidebar-border" />}
+                {otroGrupo && <li aria-hidden className={cn("my-1.5 h-px bg-sidebar-border", compacto ? "mx-auto w-7" : "mx-3")} />}
                 <SidebarMenuItem>
                   {compacto ? (
                     <Tooltip>

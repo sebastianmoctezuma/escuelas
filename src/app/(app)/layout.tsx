@@ -15,7 +15,7 @@ import {
   SidebarProvider,
   SidebarRail,
 } from "@/components/ui/sidebar"
-import { BotonMenu } from "@/components/panel/boton-menu"
+import { BotonCompactar, BotonMenu } from "@/components/panel/boton-menu"
 
 // Cascarón del panel. Lo estático (menú, barra) se prerenderiza; lo que depende del
 // usuario (escuelas, nombre) llega en streaming dentro de Suspense.
@@ -30,9 +30,16 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         className="border-r-0 shadow-[1px_0_0_rgb(0_0_0/0.08),8px_0_28px_-12px_oklch(0.31_0.085_258/0.45)]"
       >
         <SidebarHeader>
-          <Suspense fallback={<SidebarMenuSkeleton showIcon className="h-12" />}>
-            <Selector />
-          </Suspense>
+          {/* Selector de escuela + botón para encoger (como Yaqui). Encogido, el selector
+              se oculta y el botón queda en su lugar, centrado en la franja. */}
+          <div className="flex items-center gap-1">
+            <div className="min-w-0 flex-1 group-data-[collapsible=icon]:hidden">
+              <Suspense fallback={<SidebarMenuSkeleton showIcon className="h-12" />}>
+                <Selector />
+              </Suspense>
+            </div>
+            <BotonCompactar />
+          </div>
         </SidebarHeader>
         <SidebarContent>
           <MenuPrincipal />
@@ -49,7 +56,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         {/* Barra superior translúcida, alineada con el contenido (mismo ancho y margen). */}
         <header className="sticky top-0 z-20 shrink-0 border-b border-black/[0.05] bg-[#f4f5f7]/80 backdrop-blur-xl backdrop-saturate-150 dark:bg-background/80">
           <div className="mx-auto flex h-14 w-full max-w-7xl items-center gap-2 px-4 sm:px-8">
-            <div className="-ml-2 flex min-w-0 items-center gap-1.5">
+            <div className="flex min-w-0 items-center gap-1.5 max-md:-ml-2">
               <BotonMenu />
               <Migas />
             </div>

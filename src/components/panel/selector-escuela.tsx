@@ -35,7 +35,7 @@ export function SelectorEscuela({ escuelas, actualId }: { escuelas: EscuelaDelUs
       <span className="grid size-8 shrink-0 place-items-center rounded-[10px] bg-white text-primary shadow-[0_1px_2px_rgb(0_0_0/0.2)]">
         {pendiente ? <Loader2Icon className="size-4 animate-spin" /> : <SchoolIcon className="size-4" />}
       </span>
-      <span className="grid flex-1 text-left leading-tight">
+      <span className="grid flex-1 text-left leading-tight group-data-[collapsible=icon]:hidden">
         <span className="truncate text-sm font-semibold text-white">{actual?.nombre ?? "Todas las escuelas"}</span>
         <span className="truncate text-xs text-sidebar-foreground/60">
           {actual ? ROLES[actual.rol] : `${escuelas.length} escuelas`}
@@ -64,7 +64,7 @@ export function SelectorEscuela({ escuelas, actualId }: { escuelas: EscuelaDelUs
             render={<SidebarMenuButton size="lg" className="data-popup-open:bg-sidebar-accent" />}
           >
             {contenido}
-            <ChevronsUpDownIcon className="ml-auto size-4 text-sidebar-foreground/50" />
+            <ChevronsUpDownIcon className="ml-auto size-4 text-sidebar-foreground/50 group-data-[collapsible=icon]:hidden" />
           </DropdownMenuTrigger>
           <DropdownMenuContent className="w-(--anchor-width) min-w-60" align="start">
             <DropdownMenuGroup>
