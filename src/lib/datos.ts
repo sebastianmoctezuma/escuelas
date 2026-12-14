@@ -287,3 +287,29 @@ async function gastos(ids: string[], ym: string) {
   ])
   return { lista: lista ?? [], totalAnterior: (anterior ?? []).reduce((t, g) => t + Number(g.monto), 0) }
 }
+
+// ── Búsqueda rápida (⌘K) ────────────────────────────────────────────────────
+// Busca en TODAS las escuelas del usuario (no solo la elegida): desde la búsqueda
+// rápida se puede saltar a un alumno de otra escuela.
+export async function datosBuscarAlumnos(q: string) {
+  const ctx = await getContexto()
+  const ids = ctx.escuelas.map((e) => e.id).sort()
+  if (!terminos(q).length || !ids.length) return []
+  const filas = await buscarAlumnos(ids, terminos(q).join(" "))
+  return filas.map((a) => ({ ...a, escuela: ctx.nombreEscuela(a.escuela_id) }))
+}
+
+async function buscarAlumnos(ids: string[], q: string) {
+  "use cache"
+  etiquetar(ids)
+  let consulta = db()
+    .from("alumnos")
+    .select("id, escuela_id, nombre, apellidos, grado, nivel")
+    .in("escuela_id", ids)
+    .eq("activo", true)
+    .order("apellidos")
+    .limit(8)
+  for (const t of terminos(q)) consulta = consulta.ilike("busqueda", `%${t}%`)
+  const { data } = await consulta
+  return data ?? []
+}

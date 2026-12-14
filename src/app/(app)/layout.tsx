@@ -1,6 +1,7 @@
 import { Suspense } from "react"
 import { getContexto } from "@/lib/contexto"
-import { Logo } from "@/components/logo"
+import { Migas } from "@/components/panel/migas"
+import { BusquedaRapida } from "@/components/panel/busqueda-rapida"
 import { MenuPrincipal } from "@/components/panel/menu-principal"
 import { MenuUsuario } from "@/components/panel/menu-usuario"
 import { SelectorEscuela } from "@/components/panel/selector-escuela"
@@ -49,7 +50,12 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         <header className="sticky top-0 z-20 flex h-12 shrink-0 items-center gap-2 border-b border-black/[0.05] bg-[#f4f5f7]/75 px-3 dark:bg-background/75 backdrop-blur-xl backdrop-saturate-150 sm:px-4">
           <SidebarTrigger className="-ml-1" />
           <Separator orientation="vertical" className="mr-1 data-[orientation=vertical]:h-4" />
-          <Logo className="text-sm md:hidden" />
+          <Migas />
+          <div className="ml-auto">
+            <Suspense fallback={<div className="h-9 w-9 rounded-xl bg-black/[0.045] sm:w-64" />}>
+              <Buscador />
+            </Suspense>
+          </div>
         </header>
         <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-8 sm:py-8">{children}</div>
       </SidebarInset>
@@ -60,6 +66,11 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 async function Selector() {
   const { escuelas, actual } = await getContexto()
   return <SelectorEscuela escuelas={escuelas} actualId={actual?.id ?? null} />
+}
+
+async function Buscador() {
+  const { escuelas, actual } = await getContexto()
+  return <BusquedaRapida escuelas={escuelas.map((e) => ({ id: e.id, nombre: e.nombre }))} actualId={actual?.id ?? null} />
 }
 
 async function Usuario() {

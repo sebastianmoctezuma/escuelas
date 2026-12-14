@@ -21,6 +21,7 @@ export function NuevoAlumno({ escuelas }: { escuelas: Escuela[] }) {
           <PlusIcon /> Nuevo alumno
         </Button>
       }
+      abrirCon="nuevo"
       titulo="Inscribir alumno"
       descripcion="Se generan su inscripción y las colegiaturas del ciclo según la tarifa de su nivel."
       accion={crearAlumno}

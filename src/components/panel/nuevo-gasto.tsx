@@ -16,6 +16,7 @@ export function NuevoGasto({ escuelas, hoy }: { escuelas: { id: string; nombre: 
           <PlusIcon /> Registrar gasto
         </Button>
       }
+      abrirCon="nuevo"
       titulo="Registrar gasto"
       accion={registrarGasto}
       boton="Guardar gasto"

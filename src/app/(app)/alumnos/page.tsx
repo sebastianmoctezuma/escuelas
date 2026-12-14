@@ -8,10 +8,11 @@ import { describirBeca, textoBusqueda } from "@/lib/consultas"
 import { dinero } from "@/lib/formato"
 import { Encabezado } from "@/components/panel/encabezado"
 import { Busqueda, Filtros, Resultados } from "@/components/panel/filtros"
+import { RecordarLista } from "@/components/panel/volver"
 import { ConteoBusqueda, Resaltar } from "@/components/panel/resaltar"
 import { NuevoAlumno } from "@/components/panel/nuevo-alumno"
 import { Tarjeta, Vacio } from "@/components/panel/tarjetas"
-import { Skeleton } from "@/components/ui/skeleton"
+import { Cargando, EsqueletoEncabezado, EsqueletoFiltros, EsqueletoLista } from "@/components/panel/esqueletos"
 
 export const metadata: Metadata = { title: "Alumnos" }
 
@@ -22,15 +23,16 @@ const NIVELES = ["Preescolar", "Primaria", "Secundaria"].map((n) => ({ valor: n,
 export default function AlumnosPage({ searchParams }: { searchParams: Params }) {
   return (
     <div className="flex flex-col gap-6">
-      <Suspense fallback={<Skeleton className="h-14 w-full rounded-2xl" />}>
+      <RecordarLista />
+      <Suspense fallback={<EsqueletoEncabezado accion />}>
         <Cabecera />
       </Suspense>
       <Busqueda>
-        <Suspense fallback={<Skeleton className="h-10 w-96 rounded-xl" />}>
+        <Suspense fallback={<EsqueletoFiltros />}>
           <Filtros placeholder="Buscar por alumno, tutor, grado o grupo" selects={[{ nombre: "nivel", etiqueta: "Todos los niveles", opciones: NIVELES }]} />
         </Suspense>
         <Resultados>
-          <Suspense fallback={<Skeleton className="h-96 w-full rounded-2xl" />}>
+          <Suspense fallback={<Cargando etiqueta="Cargando alumnos"><EsqueletoLista filas={10} /></Cargando>}>
             <Lista searchParams={searchParams} />
           </Suspense>
         </Resultados>

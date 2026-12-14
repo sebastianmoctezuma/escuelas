@@ -116,15 +116,16 @@ async function Resumen() {
               </div>
               <div className="grid grid-cols-3 gap-2">
                 <Acceso href="/colegiaturas" icono={MoneyIcon} color="verde" texto="Cobrar" />
-                <Acceso href="/alumnos" icono={GraduationCapIcon} color="indigo" texto="Inscribir" />
-                <Acceso href="/gastos" icono={ReceiptIcon} color="marca" texto="Gasto" />
+                <Acceso href="/alumnos?nuevo=1" icono={GraduationCapIcon} color="indigo" texto="Inscribir" />
+                <Acceso href="/gastos?nuevo=1" icono={ReceiptIcon} color="marca" texto="Gasto" />
               </div>
             </Tarjeta>
 
             {/* Indicadores con tendencia */}
             <div className="grid grid-cols-2 gap-4 lg:col-span-7">
-              <Mini icono={WarningIcon} color="rojo" etiqueta="Vencido" valor={dinero(ahora.vencido)} detalle={`${ahora.conAdeudo} alumnos`} />
+              <Mini href="/adeudos" icono={WarningIcon} color="rojo" etiqueta="Vencido" valor={dinero(ahora.vencido)} detalle={`${ahora.conAdeudo} alumnos`} />
               <Mini
+                href="/gastos"
                 icono={ReceiptIcon}
                 color="naranja"
                 etiqueta="Gastos del mes"
@@ -141,7 +142,7 @@ async function Resumen() {
                 cambio={variacion(balance, balanceAntes)}
                 pie={`vs. 1–${dia} de ${mes(mesAnterior)}`}
               />
-              <Mini icono={UsersThreeIcon} color="indigo" etiqueta="Alumnos" valor={String(ahora.alumnos)} detalle={`${alCorriente} % al corriente`} />
+              <Mini href="/alumnos" icono={UsersThreeIcon} color="indigo" etiqueta="Alumnos" valor={String(ahora.alumnos)} detalle={`${alCorriente} % al corriente`} />
             </div>
           </div>
 
@@ -281,7 +282,9 @@ function Mini({
   cambio,
   cambioInvertido = false,
   pie,
+  href,
 }: {
+  href?: string
   icono: Icon
   color: ColorModulo
   etiqueta: string
@@ -294,7 +297,14 @@ function Mini({
   // En gastos, subir es malo: el color se invierte.
   const bueno = cambio != null && (cambioInvertido ? cambio <= 0 : cambio >= 0)
   return (
-    <Tarjeta className="flex flex-col justify-between gap-4 p-4">
+    <Tarjeta
+      className={cn(
+        "relative flex flex-col justify-between gap-4 p-4",
+        href && "transition-[box-shadow,transform] duration-150 ease-[var(--ease-out)] hover:shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_4px_14px_-4px_rgb(0_0_0/0.12)] active:scale-[0.99]"
+      )}
+    >
+      {/* Toda la tarjeta lleva a su módulo (el enlace cubre la tarjeta). */}
+      {href && <Link href={href} aria-label={`Ver ${etiqueta}`} className="absolute inset-0 z-10 rounded-2xl" />}
       <div className="flex items-center gap-2">
         <IconoChip icono={Icono} color={color} tamano="sm" />
         <h2 className="truncate text-[13px] font-medium">{etiqueta}</h2>

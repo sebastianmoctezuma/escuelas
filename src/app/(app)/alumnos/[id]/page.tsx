@@ -1,8 +1,8 @@
 import type { Metadata } from "next"
-import Link from "next/link"
 import { notFound } from "next/navigation"
 import { Suspense } from "react"
-import { ChevronLeftIcon, MailIcon, PhoneIcon } from "@/components/iconos"
+import { MailIcon, PhoneIcon } from "@/components/iconos"
+import { Volver } from "@/components/panel/volver"
 import { datosEstadoDeCuenta } from "@/lib/datos"
 import { describirBeca } from "@/lib/consultas"
 import { dinero, fecha, fechaCorta, hoyMx, mes, METODOS } from "@/lib/formato"
@@ -20,9 +20,7 @@ type Params = Promise<{ id: string }>
 export default function AlumnoPage({ params }: { params: Params }) {
   return (
     <div className="flex flex-col gap-6">
-      <Link href="/alumnos" className="-mb-2 inline-flex w-fit items-center gap-0.5 text-[13px] text-primary hover:underline">
-        <ChevronLeftIcon className="size-4" /> Alumnos
-      </Link>
+      <Volver />
       <Suspense fallback={<Esqueleto />}>
         <EstadoDeCuenta params={params} />
       </Suspense>

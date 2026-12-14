@@ -5,6 +5,7 @@ import { refresh, updateTag } from "next/cache"
 import { z } from "zod"
 import { getContexto, COOKIE_ESCUELA, tagEscuela } from "@/lib/contexto"
 import { createClient } from "@/lib/supabase/server"
+import { datosBuscarAlumnos } from "@/lib/datos"
 
 export type Resultado = { ok?: string; error?: string; errores?: Record<string, string>; id?: string }
 
@@ -235,4 +236,9 @@ export async function actualizarPrecioPrenda(escuelaId: string, prenda: string, 
   if (!data?.length) return { error: "No tienes permiso para cambiar precios en esta escuela." }
   updateTag(tagEscuela(parsed.data.escuela_id))
   return listo(`Precio de ${parsed.data.prenda} actualizado.`)
+}
+
+// ── Búsqueda rápida (⌘K) ────────────────────────────────────────────────────
+export async function buscarRapido(q: string) {
+  return datosBuscarAlumnos(String(q ?? "").slice(0, 80))
 }

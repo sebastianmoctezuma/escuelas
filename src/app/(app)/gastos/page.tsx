@@ -8,6 +8,7 @@ import { dinero, fechaCorta, hoyMx, mesAnio, METODOS } from "@/lib/formato"
 import { Encabezado } from "@/components/panel/encabezado"
 import { Indicador, Tarjeta, TituloTarjeta, Vacio } from "@/components/panel/tarjetas"
 import { NuevoGasto } from "@/components/panel/nuevo-gasto"
+import { Cargando, EsqueletoEncabezado, EsqueletoIndicadores, EsqueletoLista } from "@/components/panel/esqueletos"
 import { Skeleton } from "@/components/ui/skeleton"
 
 export const metadata: Metadata = { title: "Gastos" }
@@ -23,7 +24,20 @@ const sumarMes = (ym: string, n: number) => {
 export default function GastosPage({ searchParams }: { searchParams: Params }) {
   return (
     <div className="flex flex-col gap-6">
-      <Suspense fallback={<Skeleton className="h-[560px] w-full rounded-2xl" />}>
+      <Suspense
+        fallback={
+          <Cargando etiqueta="Cargando gastos">
+            <EsqueletoEncabezado accion />
+            <EsqueletoIndicadores n={3} />
+            <div className="grid gap-3 lg:grid-cols-5">
+              <Skeleton className="h-72 rounded-2xl lg:col-span-2" />
+              <div className="lg:col-span-3">
+                <EsqueletoLista filas={6} avatar={false} />
+              </div>
+            </div>
+          </Cargando>
+        }
+      >
         <Contenido searchParams={searchParams} />
       </Suspense>
     </div>

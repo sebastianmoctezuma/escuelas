@@ -6,6 +6,7 @@ import { dinero } from "@/lib/formato"
 import { Encabezado } from "@/components/panel/encabezado"
 import { Tarjeta, Vacio } from "@/components/panel/tarjetas"
 import { CeldaInventario, PrecioEditable } from "@/components/panel/inventario"
+import { Cargando, EsqueletoTabla } from "@/components/panel/esqueletos"
 import { Skeleton } from "@/components/ui/skeleton"
 import { cn } from "@/lib/utils"
 
@@ -28,7 +29,15 @@ export default function UniformesPage({ searchParams }: { searchParams: Params }
         titulo="Uniformes"
         descripcion="Toca una talla para vender, reponer o contar piezas. Toca un precio para cambiarlo."
       />
-      <Suspense fallback={<Skeleton className="h-[560px] w-full rounded-2xl" />}>
+      <Suspense
+        fallback={
+          <Cargando etiqueta="Cargando inventario">
+            <Skeleton className="h-11 w-96 rounded-2xl" />
+            <Skeleton className="h-[78px] w-full rounded-2xl" />
+            <EsqueletoTabla filas={5} columnas={9} celda="h-9 w-12" />
+          </Cargando>
+        }
+      >
         <Inventario searchParams={searchParams} />
       </Suspense>
     </div>

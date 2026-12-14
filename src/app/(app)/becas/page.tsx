@@ -7,7 +7,7 @@ import { dinero } from "@/lib/formato"
 import { Encabezado } from "@/components/panel/encabezado"
 import { Indicador, Tarjeta, Vacio } from "@/components/panel/tarjetas"
 import { QuitarBeca } from "@/components/panel/quitar-beca"
-import { Skeleton } from "@/components/ui/skeleton"
+import { Cargando, EsqueletoIndicadores, EsqueletoLista } from "@/components/panel/esqueletos"
 
 export const metadata: Metadata = { title: "Becas" }
 
@@ -19,7 +19,7 @@ export default function BecasPage() {
         titulo="Becas"
         descripcion="Descuentos del ciclo activo. Para asignar una, abre el estado de cuenta del alumno."
       />
-      <Suspense fallback={<Skeleton className="h-[420px] w-full rounded-2xl" />}>
+      <Suspense fallback={<Cargando etiqueta="Cargando becas"><EsqueletoIndicadores n={3} /><EsqueletoLista filas={6} /></Cargando>}>
         <Lista />
       </Suspense>
     </div>

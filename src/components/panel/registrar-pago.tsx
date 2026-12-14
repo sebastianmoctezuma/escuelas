@@ -13,10 +13,24 @@ export type CargoParaPago = {
 
 // Registrar el pago de un cargo. El monto viene lleno con el saldo (el caso común es
 // pagar completo); si pagan una parte, se cambia y el cargo queda "parcial".
-export function RegistrarPago({ cargo, trigger, hoy }: { cargo: CargoParaPago; trigger: React.ReactElement; hoy: string }) {
+export function RegistrarPago({
+  cargo,
+  trigger,
+  hoy,
+  abierto,
+  onAbiertoChange,
+}: {
+  cargo: CargoParaPago
+  trigger?: React.ReactElement
+  hoy: string
+  abierto?: boolean
+  onAbiertoChange?: (abierto: boolean) => void
+}) {
   return (
     <FormularioDialogo
       trigger={trigger}
+      abierto={abierto}
+      onAbiertoChange={onAbiertoChange}
       titulo="Registrar pago"
       descripcion={
         <>
