@@ -1,5 +1,8 @@
 # Escuelas (nombre provisional)
 
+> Decisiones, arquitectura, módulos, pendientes y preguntas para la escuela:
+> [docs/estado-del-proyecto.md](docs/estado-del-proyecto.md)
+
 SaaS de administración escolar multi-escuela: alumnos e inscripciones, colegiaturas por mes,
 becas, uniformes, gastos y adeudos. Un usuario puede entrar a varias escuelas (membresías con rol).
 
